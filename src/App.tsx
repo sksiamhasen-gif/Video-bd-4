@@ -223,8 +223,31 @@ function VideoBdApp() {
     setSigningIn(true);
     try {
       await signInWithGoogle();
-    } catch {
-      setAuthError('Google সাইন-ইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।');
+    } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as {code?: unknown}).code || '')
+          : '';
+      if (code === 'auth/unauthorized-domain') {
+        const host = window.location.hostname;
+        setAuthError(
+          `এই ডোমেইনটি (${host}) Firebase-এ অনুমোদিত নয়। Firebase Console → Authentication → Settings → Authorized domains-এ "${host}" যুক্ত করুন।`,
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setAuthError(
+          'ব্রাউজার পপআপ ব্লক করেছে। পপআপ অনুমতি দিয়ে আবার চেষ্টা করুন।',
+        );
+      } else if (code === 'auth/popup-closed-by-user') {
+        setAuthError('সাইন-ইন উইন্ডো বন্ধ করা হয়েছে। আবার চেষ্টা করুন।');
+      } else if (code === 'auth/network-request-failed') {
+        setAuthError('ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
+      } else {
+        setAuthError(
+          code
+            ? `Google সাইন-ইন সম্পন্ন হয়নি (${code})।`
+            : 'Google সাইন-ইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।',
+        );
+      }
     } finally {
       setSigningIn(false);
     }
