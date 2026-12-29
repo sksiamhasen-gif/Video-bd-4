@@ -81,7 +81,7 @@ const EMPTY_VIDEO: VideoInput = {
   duration: '08:00',
   videoUrl: '',
   thumbnailUrl: MEDIA_ASSETS.thumbDrama,
-  rewardPoints: 15,
+  rewardPoints: 5,
   featured: false,
   active: true,
 };
@@ -934,6 +934,9 @@ export function AdminView({
                     }
                     className="min-h-[44px] w-full rounded-xl border border-[#323a69] bg-[#0b0e20] px-3.5 text-sm text-white tabular-nums focus:border-[#7c3aed] focus:outline-none"
                   />
+                  <span className="mt-1 block text-[11px] text-[#9ca6c8] tabular-nums">
+                    বর্তমান রেট: {formatNumber((settingsForm.pointsPerBdt || 100) * 10)} পয়েন্ট = ৳10
+                  </span>
                 </label>
                 <label className="block">
                   <span className="mb-1 block text-xs text-[#aeb6d4]">দৈনিক চেক-ইন বোনাস</span>
@@ -1041,13 +1044,30 @@ export function AdminView({
                 />
               </label>
 
-              <button
-                type="submit"
-                disabled={busy}
-                className="min-h-[46px] rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#9333ea] px-6 text-sm font-bold text-white hover:opacity-95 disabled:opacity-60"
-              >
-                {busy ? 'সংরক্ষণ হচ্ছে...' : 'সেটিংস সংরক্ষণ করুন'}
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={busy}
+                  className="min-h-[46px] rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#9333ea] px-6 text-sm font-bold text-white hover:opacity-95 disabled:opacity-60"
+                >
+                  {busy ? 'সংরক্ষণ হচ্ছে...' : 'সেটিংস সংরক্ষণ করুন'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSettingsForm({
+                      ...settingsForm,
+                      minWithdrawPoints: 1000,
+                      pointsPerBdt: 100,
+                      announcement:
+                        '১০০টি ভিডিও দেখলে ৫০০ পয়েন্ট, ২০০টি ভিডিও দেখলে ১,০০০ কয়েন — ১,০০০ কয়েন = ৳১০।',
+                    })
+                  }
+                  className="min-h-[46px] rounded-xl border border-[#363f70] bg-[#1a203e] px-4 text-xs font-semibold text-[#e2e8ff] hover:bg-[#242b52]"
+                >
+                  ১০০ ভিডিও = ৫০০ · ১০০০ কয়েন = ৳১০ সেট করুন
+                </button>
+              </div>
             </form>
           )}
         </div>

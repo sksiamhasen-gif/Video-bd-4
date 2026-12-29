@@ -512,19 +512,20 @@ const THUMB_EMOJI = { 'নাটক':'🎬', 'কার্টুন':'🐻', '�
 
 function defaultState() {
   return {
+    rewardPlanVersion: 2,
     currentUserId: null,
     settings: {
       appName: 'Video BD',
       tagline: 'Watch · Earn · Enjoy',
-      minWithdrawPoints: 500,
-      pointsPerBdt: 10,
+      minWithdrawPoints: 1000,
+      pointsPerBdt: 100,
       dailyCheckInPoints: 20,
       referralBonusPoints: 50,
       adNetworkName: 'Google AdMob / AdSense',
       rewardedAdSlotId: '',
       interstitialAdSlotId: '',
       adNotice: 'বিজ্ঞাপন সম্পূর্ণ দেখার পর আপনার অ্যাকাউন্টে পয়েন্ট যোগ হবে। অ্যাডমিন প্যানেল থেকে আসল Ad Unit ID যুক্ত করা যাবে।',
-      announcement: 'প্রতিদিন ভিডিও দেখুন ও চেক-ইন করে বোনাস পয়েন্ট সংগ্রহ করুন।'
+      announcement: '১০০টি ভিডিও দেখলে ৫০০ পয়েন্ট, ২০০টি ভিডিও দেখলে ১,০০০ কয়েন — ১,০০০ কয়েন = ৳১০।'
     },
     users: [],
     videos: [
@@ -533,35 +534,35 @@ function defaultState() {
         description: 'গ্রামের নদী তীরের জীবন, পরিবার ও সম্পর্কের এক হৃদয়ছোঁয়া বাংলা নাটক।',
         category: 'নাটক', duration: '12:45',
         videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-        rewardPoints: 15, views: 0, featured: true, active: true
+        rewardPoints: 5, views: 0, featured: true, active: true
       },
       {
         id: 'vid_2', title: 'মজার কার্টুন — বনের ছোট্ট অভিযান',
         description: 'শিশু ও বড়দের জন্য আনন্দদায়ক রঙিন অ্যানিমেশন গল্প।',
         category: 'কার্টুন', duration: '08:20',
         videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
-        rewardPoints: 12, views: 0, featured: true, active: true
+        rewardPoints: 5, views: 0, featured: true, active: true
       },
       {
         id: 'vid_3', title: 'শিক্ষামূলক ভিডিও — স্মার্ট স্টাডি গাইড',
         description: 'কম সময়ে কীভাবে কার্যকরভাবে পড়াশোনা ও ডিজিটাল স্কিল শেখা যায় তার সহজ গাইড।',
         category: 'শিক্ষা', duration: '06:10',
         videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-        rewardPoints: 10, views: 0, featured: false, active: true
+        rewardPoints: 5, views: 0, featured: false, active: true
       },
       {
         id: 'vid_4', title: 'ভ্রমণ গল্প — সিলেটের সবুজ চা-বাগানে ভোর',
         description: 'কুয়াশাচ্ছন্ন সকাল ও পাহাড়ি চা-বাগানের মনোরম দৃশ্য নিয়ে ভ্রমণ ডকুমেন্টারি।',
         category: 'ভ্রমণ', duration: '09:35',
         videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
-        rewardPoints: 15, views: 0, featured: true, active: true
+        rewardPoints: 5, views: 0, featured: true, active: true
       },
       {
         id: 'vid_5', title: 'অ্যাকোস্টিক সেশন — সন্ধ্যার সুর ও গিটার',
         description: 'মন শান্ত করার মতো স্টুডিও অ্যাকোস্টিক গিটার পরিবেশনা।',
         category: 'সংগীত', duration: '05:40',
         videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-        rewardPoints: 10, views: 0, featured: false, active: true
+        rewardPoints: 5, views: 0, featured: false, active: true
       }
     ],
     tasks: [
@@ -596,7 +597,23 @@ function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
+    const merged = { ...defaultState(), ...parsed };
+    if (merged.rewardPlanVersion !== 2) {
+      merged.rewardPlanVersion = 2;
+      merged.settings = {
+        ...defaultState().settings,
+        ...(parsed.settings || {}),
+        pointsPerBdt: 100,
+        minWithdrawPoints: 1000,
+        announcement: defaultState().settings.announcement
+      };
+      if (Array.isArray(merged.videos)) {
+        merged.videos = merged.videos.map(v =>
+          ['vid_1', 'vid_2', 'vid_3', 'vid_4', 'vid_5'].includes(v.id) ? { ...v, rewardPoints: 5 } : v
+        );
+      }
+    }
+    return merged;
   } catch {
     return defaultState();
   }
@@ -628,7 +645,7 @@ function fmtNum(n) {
 }
 
 function fmtBdt(points) {
-  const rate = state.settings.pointsPerBdt > 0 ? state.settings.pointsPerBdt : 10;
+  const rate = state.settings.pointsPerBdt > 0 ? state.settings.pointsPerBdt : 100;
   const val = (Number(points) || 0) / rate;
   return '৳' + val.toFixed(val % 1 === 0 ? 0 : 2);
 }
@@ -844,6 +861,17 @@ function renderHome(user) {
       <div><div class="muted">টাকার মান</div><div class="stat-val">${fmtBdt(user.points)}</div></div>
       <div><div class="muted">দেখা ভিডিও</div><div class="stat-val">${fmtNum(user.videosWatched)}</div></div>
       <div><div class="muted">সম্পন্ন টাস্ক</div><div class="stat-val">${fmtNum(user.tasksCompleted)}</div></div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
+        <div>
+          <strong style="font-size:14px">ভিডিও রিওয়ার্ড লক্ষ্য</strong>
+          <div class="muted tabular" style="margin-top:2px">১০০ ভিডিও = ৫০০ পয়েন্ট · ২০০ ভিডিও = ১,০০০ কয়েন · ${fmtNum((state.settings.pointsPerBdt || 100) * 10)} কয়েন = ৳১০</div>
+        </div>
+        <span class="gold tabular" style="font-size:12px;font-weight:700">${fmtNum(user.videosWatched)} / ${fmtNum((Math.floor(user.videosWatched / 100) + 1) * 100)} ভিডিও (${fmtBdt((Math.floor(user.videosWatched / 100) + 1) * 500)})</span>
+      </div>
+      <div class="progress-bg" style="margin-top:10px"><div class="progress-fill" style="width:${Math.min(100, user.videosWatched % 100)}%"></div></div>
     </div>
 
     <div style="display:flex;align-items:center;justify-content:space-between;margin-top:26px">
@@ -1096,7 +1124,7 @@ function renderWallet(user) {
       <div>
         <p class="muted">আমার ওয়ালেট ব্যালেন্স</p>
         <div class="display gold tabular" style="font-size:38px;font-weight:800;margin-top:4px">${fmtNum(user.points)} <span style="font-size:15px;color:#b5bce0">পয়েন্ট</span></div>
-        <p class="muted tabular" style="margin-top:4px">মান ${fmtBdt(user.points)} · ${state.settings.pointsPerBdt} পয়েন্ট = ৳1 · সর্বনিম্ন উত্তোলন ${fmtNum(state.settings.minWithdrawPoints)}</p>
+        <p class="muted tabular" style="margin-top:4px">মান ${fmtBdt(user.points)} · ${fmtNum((state.settings.pointsPerBdt || 100) * 10)} পয়েন্ট = ৳10 · সর্বনিম্ন উত্তোলন ${fmtNum(state.settings.minWithdrawPoints)}</p>
       </div>
       <button class="btn" onclick="navigate('withdraw')">উত্তোলনের আবেদন</button>
     </div>
@@ -1167,7 +1195,7 @@ function submitWithdraw(e) {
   if (pts < state.settings.minWithdrawPoints) return showToast('সর্বনিম্ন ' + state.settings.minWithdrawPoints + ' পয়েন্ট উত্তোলন করা যাবে।', 'err');
   if (pts > user.points) return showToast('আপনার অ্যাকাউন্টে পর্যাপ্ত পয়েন্ট নেই।', 'err');
 
-  const rate = state.settings.pointsPerBdt > 0 ? state.settings.pointsPerBdt : 10;
+  const rate = state.settings.pointsPerBdt > 0 ? state.settings.pointsPerBdt : 100;
   const amountBdt = Number((pts / rate).toFixed(2));
   user.points -= pts;
   state.withdrawals.unshift({
@@ -1291,7 +1319,7 @@ function renderAdmin(user) {
           </div>`).join('') || '<div class="card muted">এই তালিকায় কোনো আবেদন নেই।</div>'}
       </div>`;
   } else if (adminTab === 'videos') {
-    const ev = state.videos.find(x => x.id === editingVideoId) || { title:'', description:'', category:'নাটক', duration:'08:00', videoUrl:'', rewardPoints:15, featured:false, active:true };
+    const ev = state.videos.find(x => x.id === editingVideoId) || { title:'', description:'', category:'নাটক', duration:'08:00', videoUrl:'', rewardPoints:5, featured:false, active:true };
     body = `
       <form class="card" onsubmit="saveAdminVideo(event)" style="display:flex;flex-direction:column;gap:12px">
         <h3 style="font-size:16px">${editingVideoId ? 'ভিডিও সম্পাদনা' : 'নতুন ভিডিও যুক্ত করুন'}</h3>
@@ -1380,7 +1408,7 @@ function renderAdmin(user) {
         <div class="two-col">
           <div><label class="lbl">অ্যাপের নাম</label><input id="stName" class="field" required value="${esc(s.appName)}" /></div>
           <div><label class="lbl">সর্বনিম্ন উত্তোলন পয়েন্ট</label><input id="stMin" class="field tabular" type="number" min="10" value="${s.minWithdrawPoints}" /></div>
-          <div><label class="lbl">কত পয়েন্ট = ৳1</label><input id="stRate" class="field tabular" type="number" min="1" value="${s.pointsPerBdt}" /></div>
+          <div><label class="lbl">কত পয়েন্ট = ৳1 (বর্তমানে ${fmtNum((s.pointsPerBdt || 100) * 10)} = ৳10)</label><input id="stRate" class="field tabular" type="number" min="1" value="${s.pointsPerBdt}" /></div>
           <div><label class="lbl">দৈনিক চেক-ইন বোনাস</label><input id="stCheck" class="field tabular" type="number" min="1" max="100" value="${s.dailyCheckInPoints}" /></div>
           <div><label class="lbl">রেফারেল বোনাস</label><input id="stRef" class="field tabular" type="number" min="1" value="${s.referralBonusPoints}" /></div>
           <div><label class="lbl">Ad Network নাম</label><input id="stAdNet" class="field" value="${esc(s.adNetworkName)}" /></div>

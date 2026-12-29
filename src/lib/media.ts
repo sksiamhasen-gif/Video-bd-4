@@ -77,7 +77,7 @@ export function formatSafeHttpUrl(rawUrl: string): string | null {
 }
 
 export function formatBdt(points: number, pointsPerBdt: number): string {
-  const rate = pointsPerBdt > 0 ? pointsPerBdt : 10;
+  const rate = pointsPerBdt > 0 ? pointsPerBdt : 100;
   const amount = points / rate;
   return `৳${amount.toFixed(amount % 1 === 0 ? 0 : 2)}`;
 }

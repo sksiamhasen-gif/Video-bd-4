@@ -50,7 +50,7 @@ export function WalletView({
           </div>
           <p className="mt-1 text-xs text-[#9fa8ce] tabular-nums">
             সমতুল্য {formatBdt(profile.points, settings.pointsPerBdt)} ·{' '}
-            {settings.pointsPerBdt} পয়েন্ট = ৳1 · সর্বনিম্ন উত্তোলন{' '}
+            {formatNumber((settings.pointsPerBdt || 100) * 10)} পয়েন্ট = ৳10 · সর্বনিম্ন উত্তোলন{' '}
             {formatNumber(settings.minWithdrawPoints)} পয়েন্ট
           </p>
         </div>

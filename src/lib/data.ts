@@ -429,7 +429,7 @@ export async function submitWithdrawalRequest(
     throw new Error('আপনার অ্যাকাউন্টে পর্যাপ্ত পয়েন্ট নেই।');
   }
 
-  const rate = settings.pointsPerBdt > 0 ? settings.pointsPerBdt : 10;
+  const rate = settings.pointsPerBdt > 0 ? settings.pointsPerBdt : 100;
   const amountBdt = Number((cleanPoints / rate).toFixed(2));
   const withdrawalId = makeDocId('wd');
   const txId = makeDocId('tx');
@@ -715,7 +715,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       duration: '12:45',
       videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
       thumbnailUrl: MEDIA_ASSETS.thumbDrama,
-      rewardPoints: 15,
+      rewardPoints: 5,
       featured: true,
       active: true,
     },
@@ -727,7 +727,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       duration: '08:20',
       videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
       thumbnailUrl: MEDIA_ASSETS.thumbCartoon,
-      rewardPoints: 12,
+      rewardPoints: 5,
       featured: true,
       active: true,
     },
@@ -739,7 +739,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       duration: '06:10',
       videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
       thumbnailUrl: MEDIA_ASSETS.thumbEducation,
-      rewardPoints: 10,
+      rewardPoints: 5,
       featured: false,
       active: true,
     },
@@ -751,7 +751,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       duration: '09:35',
       videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
       thumbnailUrl: MEDIA_ASSETS.thumbTravel,
-      rewardPoints: 15,
+      rewardPoints: 5,
       featured: true,
       active: true,
     },
@@ -763,7 +763,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       duration: '05:40',
       videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
       thumbnailUrl: MEDIA_ASSETS.thumbMusic,
-      rewardPoints: 10,
+      rewardPoints: 5,
       featured: false,
       active: true,
     },

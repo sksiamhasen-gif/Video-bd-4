@@ -35,7 +35,7 @@ export function WithdrawView({
   const [done, setDone] = useState(false);
 
   const numericPoints = Math.floor(Number(pointsText) || 0);
-  const rate = settings.pointsPerBdt > 0 ? settings.pointsPerBdt : 10;
+  const rate = settings.pointsPerBdt > 0 ? settings.pointsPerBdt : 100;
   const amountBdt = (numericPoints / rate).toFixed(2);
 
   const handleSubmit = async (e: FormEvent) => {
@@ -149,7 +149,8 @@ export function WithdrawView({
               required
             />
             <span className="mt-1.5 block text-xs text-[#9ca6c8] tabular-nums">
-              প্রাপ্ত টাকার পরিমাণ: <strong className="text-emerald-400">৳{amountBdt}</strong>
+              প্রাপ্ত টাকার পরিমাণ: <strong className="text-emerald-400">৳{amountBdt}</strong> ·{' '}
+              {formatNumber(rate * 10)} পয়েন্ট = ৳10
             </span>
           </label>
 

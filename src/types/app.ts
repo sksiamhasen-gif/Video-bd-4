@@ -149,8 +149,8 @@ export interface TaskCompletion {
 export const DEFAULT_APP_SETTINGS: AppSettings = {
   appName: 'Video BD',
   tagline: 'Watch · Earn · Enjoy',
-  minWithdrawPoints: 500,
-  pointsPerBdt: 10,
+  minWithdrawPoints: 1000,
+  pointsPerBdt: 100,
   dailyCheckInPoints: 20,
   referralBonusPoints: 50,
   adNetworkName: 'Google AdMob / AdSense',
@@ -158,5 +158,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   interstitialAdSlotId: '',
   adNotice:
     'বিজ্ঞাপন সম্পূর্ণ দেখার পর আপনার অ্যাকাউন্টে পয়েন্ট যোগ হবে। অ্যাডমিন প্যানেল থেকে আসল Ad Unit ID যুক্ত করা যাবে।',
-  announcement: 'প্রতিদিন ভিডিও দেখুন ও চেক-ইন করে বোনাস পয়েন্ট সংগ্রহ করুন।',
+  announcement:
+    '১০০টি ভিডিও দেখলে ৫০০ পয়েন্ট, ২০০টি ভিডিও দেখলে ১,০০০ কয়েন — ১,০০০ কয়েন = ৳১০।',
 };

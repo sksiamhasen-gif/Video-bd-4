@@ -174,6 +174,37 @@ export function HomeView({
         </div>
       </div>
 
+      {(() => {
+        const milestoneSize = 100;
+        const progressCount = profile.videosWatched % milestoneSize;
+        const nextGoal = (Math.floor(profile.videosWatched / milestoneSize) + 1) * milestoneSize;
+        const milestonePoints = nextGoal * 5;
+        const milestoneBdt = formatBdt(milestonePoints, settings.pointsPerBdt);
+        const pct = Math.min(100, Math.round((progressCount / milestoneSize) * 100));
+        return (
+          <div className="rounded-2xl border border-[#2a2e55] bg-[#13172e] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-bold text-white">ভিডিও রিওয়ার্ড লক্ষ্য</p>
+                <p className="mt-0.5 text-xs text-[#9ca6c8] tabular-nums">
+                  ১০০ ভিডিও = ৫০০ পয়েন্ট · ২০০ ভিডিও = ১,০০০ কয়েন ·{' '}
+                  {formatNumber((settings.pointsPerBdt || 100) * 10)} কয়েন = ৳১০
+                </p>
+              </div>
+              <p className="font-display text-xs font-semibold text-[#facc15] tabular-nums">
+                {formatNumber(profile.videosWatched)} / {formatNumber(nextGoal)} ভিডিও ({milestoneBdt})
+              </p>
+            </div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#0b0e20]">
+              <div
+                className="h-full bg-gradient-to-r from-[#7c3aed] to-[#facc15] transition-all duration-300"
+                style={{width: `${pct}%`}}
+              />
+            </div>
+          </div>
+        );
+      })()}
+
       <section>
         <div className="mb-3.5 flex items-center justify-between">
           <h2 className="text-lg font-bold text-white">জনপ্রিয় ভিডিও</h2>
