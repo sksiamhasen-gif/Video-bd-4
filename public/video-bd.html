@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#090c1a" />
+<title>Video BD — Watch · Earn · Enjoy</title>
+<meta name="description" content="Video BD — বাংলা ভিডিও দেখুন, প্রতিদিন পয়েন্ট সংগ্রহ করুন এবং bKash/Nagad-এ উত্তোলন করুন।" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #090c1a;
+    --panel: #13172e;
+    --panel-2: #161433;
+    --line: #282f55;
+    --purple: #7c3aed;
+    --purple-2: #9333ea;
+    --crimson: #ff214e;
+    --gold: #facc15;
+    --green: #10b981;
+    --red: #f43f5e;
+    --amber: #f59e0b;
+    --text: #f4f6fc;
+    --muted: #9ca6c8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .display { font-family: 'Plus Jakarta Sans', 'Noto Sans Bengali', system-ui, sans-serif; margin: 0; }
+  p { margin: 0; }
+  button, input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    border-bottom: 1px solid #22284a;
+    background: rgba(12, 16, 33, 0.94);
+    backdrop-filter: blur(12px);
+  }
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 60px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: 0;
+    color: #fff;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--crimson);
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .brand-name { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+  .desktop-nav { display: none; align-items: center; gap: 22px; }
+  .desktop-nav button {
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: #a8b1d1;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 0;
+    white-space: nowrap;
+  }
+  .desktop-nav button.active { color: #fff; border-bottom-color: #8b5cf6; }
+  .desktop-nav button.admin-link { color: #c4b5fd; }
+  .desktop-nav button.admin-link.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .pts-pill {
+    border: 1px solid #38316e;
+    background: #1a1640;
+    color: var(--gold);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  @media (min-width: 960px) { .desktop-nav { display: flex; } }
+
+  /* Layout */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 16px 96px;
+  }
+  @media (min-width: 960px) { .container { padding: 28px 20px 48px; } }
+
+  /* Cards & surfaces */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px;
+  }
+  .card-accent {
+    background: var(--panel-2);
+    border: 1px solid #2d255c;
+    border-radius: 22px;
+    padding: 22px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(95deg, var(--purple), var(--purple-2));
+    transition: opacity 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { opacity: 0.94; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-crimson { background: var(--crimson); }
+  .btn-secondary { background: #1c2242; border: 1px solid #323a69; }
+  .btn-green { background: #059669; }
+  .btn-red { background: #e11d48; }
+  .btn-full { width: 100%; }
+  .btn-sm { min-height: 38px; padding: 6px 12px; font-size: 12px; border-radius: 10px; }
+
+  .field {
+    width: 100%;
+    min-height: 46px;
+    background: #0b0e20;
+    border: 1px solid #323a69;
+    border-radius: 12px;
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+  .field:focus { outline: none; border-color: #8b5cf6; }
+  textarea.field { min-height: 76px; resize: vertical; }
+  label.lbl { display: block; font-size: 12px; font-weight: 600; color: #c5cce6; margin-bottom: 6px; }
+
+  /* Grids */
+  .hero-split { display: grid; gap: 18px; }
+  @media (min-width: 960px) { .hero-split { grid-template-columns: 8fr 4fr; } }
+  .hero-banner {
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    padding: 28px;
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background:
+      radial-gradient(circle at 80% 25%, rgba(255, 33, 78, 0.28), transparent 45%),
+      radial-gradient(circle at 18% 80%, rgba(124, 58, 237, 0.35), transparent 50%),
+      linear-gradient(135deg, #0f1329, #191542 60%, #10142b);
+  }
+  .hero-banner h1 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; line-height: 1.25; }
+  .hero-banner p { margin-top: 8px; color: #d3daf0; font-size: 14px; max-width: 480px; line-height: 1.6; }
+  .hero-actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .quick-tile {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .quick-tile span.icon { font-size: 22px; }
+  .stats-strip {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    background: #11152b;
+    border: 1px solid #252c4f;
+    border-radius: 18px;
+    padding: 18px 20px;
+  }
+  @media (min-width: 720px) { .stats-strip { grid-template-columns: repeat(4, 1fr); } }
+  .stat-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .gold { color: var(--gold); }
+  .green { color: #34d399; }
+  .rose { color: #fb7185; }
+  .amber { color: #fcd34d; }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  .video-grid { display: grid; gap: 16px; margin-top: 14px; }
+  @media (min-width: 640px) { .video-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 960px) { .video-grid { grid-template-columns: repeat(3, 1fr); } }
+  .video-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    text-align: left;
+    color: #fff;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .video-card:hover { border-color: #4f5996; }
+  .thumb {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    position: relative;
+    display: grid;
+    place-items: center;
+    font-size: 40px;
+  }
+  .thumb .dur {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    background: rgba(0, 0, 0, 0.78);
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .video-body { padding: 14px 16px; }
+  .video-title { font-size: 14px; font-weight: 700; line-height: 1.45; }
+  .video-meta { margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+  /* Player */
+  .player-split { display: grid; gap: 20px; margin-top: 14px; }
+  @media (min-width: 960px) { .player-split { grid-template-columns: 8fr 4fr; } }
+  .video-frame {
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    background: #000;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+  .video-frame video, .video-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .progress-bg { width: 100%; height: 8px; border-radius: 99px; background: #0e1124; overflow: hidden; margin-top: 12px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--gold)); transition: width 0.25s linear; }
+
+  /* Lists & Tables */
+  .list-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #23294a;
+  }
+  .list-row:last-child { border-bottom: 0; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+  table { width: 100%; border-collapse: collapse; min-width: 580px; font-size: 13px; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid #202646; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+
+  /* Auth */
+  .auth-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+  }
+  .auth-box {
+    width: 100%;
+    max-width: 960px;
+    border: 1px solid #252c4f;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #11152b;
+    display: grid;
+  }
+  @media (min-width: 860px) { .auth-box { grid-template-columns: 7fr 5fr; } }
+  .auth-left {
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 240px;
+    background:
+      radial-gradient(circle at 75% 20%, rgba(255, 33, 78, 0.3), transparent 45%),
+      radial-gradient(circle at 20% 80%, rgba(124, 58, 237, 0.35), transparent 50%),
+      linear-gradient(145deg, #0b0e1e, #1a1545);
+  }
+  .auth-right { padding: 30px; }
+
+  /* Admin */
+  .admin-split { display: grid; gap: 20px; margin-top: 16px; }
+  @media (min-width: 960px) { .admin-split { grid-template-columns: 220px 1fr; } }
+  .admin-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (min-width: 960px) { .admin-tabs { flex-direction: column; } }
+  .admin-tabs button {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #262d52;
+    background: var(--panel);
+    color: #c2c9e6;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .admin-tabs button.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .two-col { display: grid; gap: 14px; }
+  @media (min-width: 680px) { .two-col { grid-template-columns: 1fr 1fr; } }
+
+  /* Filter chips */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .chip {
+    min-height: 38px;
+    padding: 6px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: #c2c9e6;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .chip.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+  /* Notice */
+  .notice {
+    border: 1px solid #225a4e;
+    background: #102925;
+    color: #c6f6eb;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* Bottom mobile nav */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    border-top: 1px solid #242b4f;
+    background: rgba(12, 16, 33, 0.96);
+    backdrop-filter: blur(12px);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px max(6px, env(safe-area-inset-bottom));
+  }
+  @media (min-width: 960px) { .bottom-nav { display: none; } }
+  .bottom-nav button {
+    background: none;
+    border: 0;
+    color: #9aa4c7;
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 48px;
+    justify-content: center;
+  }
+  .bottom-nav button.active { color: #c4b5fd; }
+  .bottom-nav button span.nav-ico { font-size: 18px; }
+
+  /* Modal & Toast */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(5, 7, 18, 0.85);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    background: var(--panel);
+    border: 1px solid #3a4273;
+    border-radius: 22px;
+    padding: 22px;
+    text-align: center;
+  }
+  .ad-slot {
+    height: 150px;
+    border: 1px dashed #4d5691;
+    border-radius: 16px;
+    background: #0b0e20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 16px 0;
+    padding: 14px;
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    z-index: 60;
+    background: #181d38;
+    border: 1px solid #3c4678;
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    max-width: 92vw;
+    text-align: center;
+    display: none;
+  }
+  @media (min-width: 960px) { .toast { bottom: 24px; } }
+  .toast.ok { background: #102925; border-color: #10b981; color: #d1fae5; }
+  .toast.err { background: #2d131c; border-color: #f43f5e; color: #ffe4e6; }
+</style>
+</head>
+<body>
+
+<div id="authRoot" class="auth-screen"></div>
+
+<div id="appRoot" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="brand" onclick="navigate('home')">
+        <span class="brand-mark">▶</span>
+        <span class="brand-name" id="headerAppName">Video BD</span>
+      </button>
+      <nav class="desktop-nav" id="desktopNav"></nav>
+      <button class="pts-pill tabular" id="headerPts" onclick="navigate('wallet')">0 Pts</button>
+    </div>
+  </header>
+
+  <main class="container" id="mainView"></main>
+
+  <nav class="bottom-nav" id="bottomNav"></nav>
+</div>
+
+<div class="modal-bg" id="adModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h3 id="adTitle" style="font-size:16px">Rewarded Video Ad</h3>
+      <button class="btn btn-secondary btn-sm" onclick="closeAd()">✕</button>
+    </div>
+    <div class="ad-slot">
+      <div style="font-size:28px">📺</div>
+      <div id="adTaskTitle" style="font-weight:700;margin-top:8px"></div>
+      <div id="adUnitText" class="muted" style="margin-top:4px"></div>
+    </div>
+    <div id="adTimer" class="display gold tabular" style="font-size:38px;font-weight:800">15</div>
+    <p id="adStatus" class="muted" style="margin-top:6px"></p>
+    <div style="display:flex;gap:10px;margin-top:18px">
+      <button class="btn btn-secondary" style="flex:1" onclick="closeAd()">বন্ধ করুন</button>
+      <button class="btn" id="adClaimBtn" style="flex:1" disabled onclick="claimActiveAd()">পয়েন্ট নিন</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ADMIN_EMAIL = 'ionahed58@gmail.com';
+const STORAGE_KEY = 'videobd_standalone_state_v1';
+const CATEGORIES = ['সবগুলো', 'নাটক', 'কার্টুন', 'শিক্ষা', 'ভ্রমণ', 'সংগীত'];
+const THUMB_GRADIENTS = {
+  'নাটক': 'linear-gradient(135deg,#ec4899,#5b21b6)',
+  'কার্টুন': 'linear-gradient(135deg,#10b981,#0f766e)',
+  'শিক্ষা': 'linear-gradient(135deg,#3b82f6,#312e81)',
+  'ভ্রমণ': 'linear-gradient(135deg,#f59e0b,#b45309)',
+  'সংগীত': 'linear-gradient(135deg,#ef4444,#7c2d12)'
+};
+const THUMB_EMOJI = { 'নাটক':'🎬', 'কার্টুন':'🐻', 'শিক্ষা':'📚', 'ভ্রমণ':'🌿', 'সংগীত':'🎸' };
+
+function defaultState() {
+  return {
+    currentUserId: null,
+    settings: {
+      appName: 'Video BD',
+      tagline: 'Watch · Earn · Enjoy',
+      minWithdrawPoints: 500,
+      pointsPerBdt: 10,
+      dailyCheckInPoints: 20,
+      referralBonusPoints: 50,
+      adNetworkName: 'Google AdMob / AdSense',
+      rewardedAdSlotId: '',
+      interstitialAdSlotId: '',
+      adNotice: 'বিজ্ঞাপন সম্পূর্ণ দেখার পর আপনার অ্যাকাউন্টে পয়েন্ট যোগ হবে। অ্যাডমিন প্যানেল থেকে আসল Ad Unit ID যুক্ত করা যাবে।',
+      announcement: 'প্রতিদিন ভিডিও দেখুন ও চেক-ইন করে বোনাস পয়েন্ট সংগ্রহ করুন।'
+    },
+    users: [],
+    videos: [
+      {
+        id: 'vid_1', title: 'বাংলা নাটক — নদীর ওপারে সন্ধ্যা',
+        description: 'গ্রামের নদী তীরের জীবন, পরিবার ও সম্পর্কের এক হৃদয়ছোঁয়া বাংলা নাটক।',
+        category: 'নাটক', duration: '12:45',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+        rewardPoints: 15, views: 0, featured: true, active: true
+      },
+      {
+        id: 'vid_2', title: 'মজার কার্টুন — বনের ছোট্ট অভিযান',
+        description: 'শিশু ও বড়দের জন্য আনন্দদায়ক রঙিন অ্যানিমেশন গল্প।',
+        category: 'কার্টুন', duration: '08:20',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+        rewardPoints: 12, views: 0, featured: true, active: true
+      },
+      {
+        id: 'vid_3', title: 'শিক্ষামূলক ভিডিও — স্মার্ট স্টাডি গাইড',
+        description: 'কম সময়ে কীভাবে কার্যকরভাবে পড়াশোনা ও ডিজিটাল স্কিল শেখা যায় তার সহজ গাইড।',
+        category: 'শিক্ষা', duration: '06:10',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+        rewardPoints: 10, views: 0, featured: false, active: true
+      },
+      {
+        id: 'vid_4', title: 'ভ্রমণ গল্প — সিলেটের সবুজ চা-বাগানে ভোর',
+        description: 'কুয়াশাচ্ছন্ন সকাল ও পাহাড়ি চা-বাগানের মনোরম দৃশ্য নিয়ে ভ্রমণ ডকুমেন্টারি।',
+        category: 'ভ্রমণ', duration: '09:35',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
+        rewardPoints: 15, views: 0, featured: true, active: true
+      },
+      {
+        id: 'vid_5', title: 'অ্যাকোস্টিক সেশন — সন্ধ্যার সুর ও গিটার',
+        description: 'মন শান্ত করার মতো স্টুডিও অ্যাকোস্টিক গিটার পরিবেশনা।',
+        category: 'সংগীত', duration: '05:40',
+        videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
+        rewardPoints: 10, views: 0, featured: false, active: true
+      }
+    ],
+    tasks: [
+      { id: 'task_1', title: 'ভিডিও বিজ্ঞাপন দেখুন', subtitle: 'Rewarded Video Ad', type: 'rewarded', rewardPoints: 25, durationSeconds: 15, active: true },
+      { id: 'task_2', title: 'স্পনসর পেজ ভিজিট', subtitle: 'Popup / Interstitial Ad', type: 'popup', rewardPoints: 15, durationSeconds: 10, active: true },
+      { id: 'task_3', title: 'বোনাস শর্ট অ্যাড', subtitle: 'Rewarded Spot', type: 'rewarded', rewardPoints: 10, durationSeconds: 5, active: true }
+    ],
+    transactions: [],
+    withdrawals: [],
+    completions: []
+  };
+}
+
+let state = loadState();
+let currentPage = 'home';
+let activeVideoId = null;
+let videoFilterCat = 'সবগুলো';
+let videoSearch = '';
+let adminTab = 'overview';
+let wdFilter = 'pending';
+let editingVideoId = null;
+let editingTaskId = null;
+let playerTimer = null;
+let playerSecondsLeft = 0;
+let adTimer = null;
+let activeAdTask = null;
+let adSecondsLeft = 0;
+let toastTimer = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    return { ...defaultState(), ...parsed };
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function todayKey() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function currentUser() {
+  return state.users.find(u => u.uid === state.currentUserId) || null;
+}
+
+function isAdmin(user) {
+  return Boolean(user && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+}
+
+function fmtNum(n) {
+  return new Intl.NumberFormat('en-US').format(Number(n) || 0);
+}
+
+function fmtBdt(points) {
+  const rate = state.settings.pointsPerBdt > 0 ? state.settings.pointsPerBdt : 10;
+  const val = (Number(points) || 0) / rate;
+  return '৳' + val.toFixed(val % 1 === 0 ? 0 : 2);
+}
+
+function showToast(msg, tone) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (tone === 'ok' ? ' ok' : tone === 'err' ? ' err' : '');
+  el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3000);
+}
+
+function extractYouTubeId(raw) {
+  const s = String(raw || '').trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+  try {
+    const u = new URL(s);
+    const h = u.hostname.replace(/^www\./, '').toLowerCase();
+    if (h === 'youtu.be') {
+      const id = u.pathname.slice(1).split('/')[0];
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null;
+    }
+    if (h.includes('youtube')) {
+      if (u.pathname === '/watch') return u.searchParams.get('v');
+      const m = u.pathname.match(/^\/(embed|shorts|live)\/([a-zA-Z0-9_-]{11})/);
+      if (m) return m[2];
+    }
+  } catch {}
+  return null;
+}
+
+function addTx(user, type, amount, description, status) {
+  state.transactions.unshift({
+    id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    userId: user.uid,
+    userName: user.displayName,
+    type,
+    amount,
+    description,
+    status,
+    createdAt: new Date().toLocaleString('bn-BD', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  });
+}
+
+function hasCompletion(userId, targetType, targetId) {
+  const key = todayKey();
+  return state.completions.some(c => c.userId === userId && c.targetType === targetType && c.targetId === targetId && c.dateKey === key);
+}
+
+function renderAuth() {
+  document.getElementById('appRoot').classList.add('hidden');
+  const root = document.getElementById('authRoot');
+  root.classList.remove('hidden');
+  root.innerHTML = `
+    <div class="auth-box">
+      <div class="auth-left">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+          <span class="brand-mark" style="width:44px;height:44px;font-size:18px">▶</span>
+          <span class="display" style="font-size:26px;font-weight:800">${esc(state.settings.appName)}</span>
+        </div>
+        <h1 style="font-size:clamp(24px,3.2vw,34px);line-height:1.25;font-weight:800">বাংলা ভিডিও দেখুন, প্রতিদিন পয়েন্ট সংগ্রহ করুন</h1>
+        <p style="margin-top:10px;color:#cfd6ee;font-size:14px;line-height:1.6">নাটক, কার্টুন, শিক্ষা ও ভ্রমণ ভিডিও দেখে পয়েন্ট জমা করুন এবং সরাসরি bKash বা Nagad-এ উত্তোলনের আবেদন করুন।</p>
+      </div>
+      <div class="auth-right">
+        <h2 style="font-size:22px;font-weight:800">অ্যাকাউন্টে প্রবেশ করুন</h2>
+        <p class="muted" style="margin-top:6px;line-height:1.6">আপনার নাম ও ইমেইল দিয়ে লগইন করুন। অ্যাডমিন ইমেইল: <strong>${esc(ADMIN_EMAIL)}</strong></p>
+        <form onsubmit="handleLogin(event)" style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
+          <div>
+            <label class="lbl" for="loginName">আপনার নাম</label>
+            <input id="loginName" class="field" required placeholder="উদাহরণ: রাহিম আহমেদ" />
+          </div>
+          <div>
+            <label class="lbl" for="loginEmail">ইমেইল ঠিকানা</label>
+            <input id="loginEmail" class="field" type="email" required placeholder="example@gmail.com" />
+          </div>
+          <button type="submit" class="btn btn-full" style="margin-top:6px">লগইন করুন</button>
+        </form>
+        <div class="notice" style="margin-top:18px">এটি একটি সম্পূর্ণ একক HTML ভার্সন—আপনার সব ডেটা ব্রাউজারের localStorage-এ সংরক্ষিত থাকে। একাধিক ডিভাইসে লাইভ সিঙ্ক করতে চাইলে Firebase সংযোগ ব্যবহার করুন।</div>
+      </div>
+    </div>`;
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const name = document.getElementById('loginName').value.trim();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  if (!name || !email) return;
+
+  let user = state.users.find(u => u.email.toLowerCase() === email);
+  if (!user) {
+    const uid = 'u_' + Math.random().toString(36).slice(2, 10);
+    user = {
+      uid,
+      displayName: name,
+      email,
+      points: 0,
+      videosWatched: 0,
+      tasksCompleted: 0,
+      referralCode: 'BD' + uid.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 6),
+      lastCheckInDate: '',
+      status: 'active'
+    };
+    state.users.push(user);
+  } else {
+    user.displayName = name;
+  }
+  state.currentUserId = user.uid;
+  saveState();
+  currentPage = 'home';
+  render();
+  showToast('স্বাগতম, ' + user.displayName + '!', 'ok');
+}
+
+function logout() {
+  clearInterval(playerTimer);
+  closeAd();
+  state.currentUserId = null;
+  saveState();
+  render();
+}
+
+function navigate(page) {
+  clearInterval(playerTimer);
+  currentPage = page;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderNav(user) {
+  document.getElementById('headerAppName').textContent = state.settings.appName;
+  document.getElementById('headerPts').textContent = fmtNum(user.points) + ' Pts';
+
+  const items = [
+    ['home', 'হোম', '⌂'],
+    ['videos', 'ভিডিও', '▶'],
+    ['tasks', 'টাস্ক', '🏆'],
+    ['wallet', 'ওয়ালেট', '▣'],
+    ['profile', 'প্রোফাইল', '👤']
+  ];
+
+  const isOn = id => currentPage === id || (id === 'videos' && currentPage === 'player') || (id === 'wallet' && currentPage === 'withdraw');
+
+  document.getElementById('desktopNav').innerHTML =
+    items.map(([id, label]) => `<button class="${isOn(id) ? 'active' : ''}" onclick="navigate('${id}')">${label}</button>`).join('') +
+    (isAdmin(user) ? `<button class="admin-link ${currentPage === 'admin' ? 'active' : ''}" onclick="navigate('admin')">🛡 অ্যাডমিন</button>` : '');
+
+  document.getElementById('bottomNav').innerHTML = items.map(([id, label, ico]) =>
+    `<button class="${isOn(id) ? 'active' : ''}" onclick="navigate('${id}')"><span class="nav-ico">${ico}</span><span>${label}</span></button>`
+  ).join('');
+}
+
+function renderVideoCard(v, user) {
+  const earned = hasCompletion(user.uid, 'video', v.id);
+  const grad = THUMB_GRADIENTS[v.category] || 'linear-gradient(135deg,#4f46e5,#1e1b4b)';
+  const emoji = THUMB_EMOJI[v.category] || '🎬';
+  return `
+    <button class="video-card" onclick="openVideo('${esc(v.id)}')">
+      <div class="thumb" style="background:${grad}">
+        <span>${emoji}</span>
+        <span class="dur tabular">${esc(v.duration)}</span>
+      </div>
+      <div class="video-body">
+        <div class="video-title">${esc(v.title)}</div>
+        <div class="video-meta tabular">${esc(v.category)} · ${fmtNum(v.views)} ভিউ · ${
+          earned
+            ? '<span class="green" style="font-weight:700">আজ সম্পন্ন</span>'
+            : `<span class="gold" style="font-weight:700">+${v.rewardPoints} পয়েন্ট</span>`
+        }</div>
+      </div>
+    </button>`;
+}
+
+function renderHome(user) {
+  const checkedIn = user.lastCheckInDate === todayKey();
+  const activeVideos = state.videos.filter(v => v.active);
+  const featured = activeVideos.filter(v => v.featured).slice(0, 3);
+  const list = featured.length ? featured : activeVideos.slice(0, 3);
+
+  return `
+    <div class="hero-split">
+      <div class="hero-banner">
+        <h1>ভিডিও দেখুন, পয়েন্ট সংগ্রহ করুন</h1>
+        <p>${esc(state.settings.announcement)}</p>
+        <div class="hero-actions">
+          <button class="btn btn-crimson" onclick="navigate('videos')">▶ ভিডিও দেখুন</button>
+          <button class="btn btn-secondary" onclick="navigate('tasks')">🏆 টাস্ক দেখুন</button>
+        </div>
+      </div>
+      <div class="card-accent" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px">
+        <div>
+          <p class="muted">আপনার মোট পয়েন্ট</p>
+          <div class="display gold tabular" style="font-size:38px;font-weight:800;margin-top:4px">${fmtNum(user.points)}</div>
+          <p class="muted tabular" style="margin-top:4px">মান ${fmtBdt(user.points)} · সর্বনিম্ন উত্তোলন ${fmtNum(state.settings.minWithdrawPoints)} পয়েন্ট</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-secondary btn-full" ${checkedIn ? 'disabled' : ''} onclick="dailyCheckIn()">
+            ${checkedIn ? '✓ আজকের চেক-ইন সম্পন্ন' : 'দৈনিক চেক-ইন (+' + state.settings.dailyCheckInPoints + ')'}
+          </button>
+          <button class="btn btn-full" onclick="navigate('wallet')">ওয়ালেট দেখুন</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-grid">
+      <button class="quick-tile" onclick="navigate('videos')"><span class="icon">▶️</span>ভিডিও লাইব্রেরি</button>
+      <button class="quick-tile" onclick="navigate('tasks')"><span class="icon">🏆</span>টাস্ক ও রিওয়ার্ড</button>
+      <button class="quick-tile" onclick="navigate('profile')"><span class="icon">👤</span>আমার প্রোফাইল</button>
+    </div>
+
+    <div class="stats-strip tabular">
+      <div><div class="muted">মোট পয়েন্ট</div><div class="stat-val gold">${fmtNum(user.points)}</div></div>
+      <div><div class="muted">টাকার মান</div><div class="stat-val">${fmtBdt(user.points)}</div></div>
+      <div><div class="muted">দেখা ভিডিও</div><div class="stat-val">${fmtNum(user.videosWatched)}</div></div>
+      <div><div class="muted">সম্পন্ন টাস্ক</div><div class="stat-val">${fmtNum(user.tasksCompleted)}</div></div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-top:26px">
+      <h2 style="font-size:19px">জনপ্রিয় ভিডিও</h2>
+      <button class="btn btn-secondary btn-sm" onclick="navigate('videos')">সব ভিডিও →</button>
+    </div>
+    <div class="video-grid">${list.map(v => renderVideoCard(v, user)).join('') || '<div class="card muted">এখনো কোনো ভিডিও নেই।</div>'}</div>
+  `;
+}
+
+function renderVideos(user) {
+  const active = state.videos.filter(v => v.active);
+  const q = videoSearch.trim().toLowerCase();
+  const filtered = active.filter(v =>
+    (videoFilterCat === 'সবগুলো' || v.category === videoFilterCat) &&
+    (!q || v.title.toLowerCase().includes(q) || v.description.toLowerCase().includes(q))
+  );
+
+  return `
+    <div style="display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px">
+      <div>
+        <h1 style="font-size:24px">ভিডিও লাইব্রেরি</h1>
+        <p class="muted tabular" style="margin-top:4px">মোট ${active.length} টি ভিডিও</p>
+      </div>
+      <input class="field" style="max-width:280px" type="search" placeholder="ভিডিও খুঁজুন..." value="${esc(videoSearch)}" oninput="videoSearch=this.value;render()" />
+    </div>
+    <div class="filters">
+      ${CATEGORIES.map(c => `<button class="chip ${videoFilterCat === c ? 'active' : ''}" onclick="videoFilterCat='${c}';render()">${c}</button>`).join('')}
+    </div>
+    <div class="video-grid">${filtered.map(v => renderVideoCard(v, user)).join('') || '<div class="card muted">কোনো ভিডিও পাওয়া যায়নি।</div>'}</div>
+  `;
+}
+
+function openVideo(id) {
+  const v = state.videos.find(x => x.id === id);
+  if (!v) return;
+  v.views = (v.views || 0) + 1;
+  saveState();
+  activeVideoId = id;
+  currentPage = 'player';
+  const u = currentUser();
+  playerSecondsLeft = hasCompletion(u.uid, 'video', id) ? 0 : 12;
+  render();
+  clearInterval(playerTimer);
+  if (playerSecondsLeft > 0) {
+    playerTimer = setInterval(() => {
+      playerSecondsLeft = Math.max(0, playerSecondsLeft - 1);
+      const lbl = document.getElementById('watchTimerLabel');
+      const bar = document.getElementById('watchBar');
+      const btn = document.getElementById('watchClaimBtn');
+      if (lbl) lbl.textContent = playerSecondsLeft > 0 ? 'পয়েন্ট আনলক হচ্ছে · ' + playerSecondsLeft + ' সেকেন্ড বাকি' : 'অভিনন্দন! +' + v.rewardPoints + ' পয়েন্ট সংগ্রহ করুন';
+      if (bar) bar.style.width = Math.round(((12 - playerSecondsLeft) / 12) * 100) + '%';
+      if (btn) { btn.disabled = playerSecondsLeft > 0; btn.textContent = playerSecondsLeft > 0 ? playerSecondsLeft + ' সেকেন্ড' : '+' + v.rewardPoints + ' পয়েন্ট নিন'; }
+      if (playerSecondsLeft === 0) clearInterval(playerTimer);
+    }, 1000);
+  }
+}
+
+function renderPlayer(user) {
+  const v = state.videos.find(x => x.id === activeVideoId);
+  if (!v) return renderVideos(user);
+  const earned = hasCompletion(user.uid, 'video', v.id);
+  const yt = extractYouTubeId(v.videoUrl);
+  const pct = earned ? 100 : Math.round(((12 - playerSecondsLeft) / 12) * 100);
+  const upNext = state.videos.filter(x => x.active && x.id !== v.id).slice(0, 5);
+
+  const playerHtml = yt
+    ? `<iframe src="https://www.youtube.com/embed/${esc(yt)}?rel=0" allowfullscreen></iframe>`
+    : `<video src="${esc(v.videoUrl)}" controls playsinline></video>`;
+
+  return `
+    <button class="btn btn-secondary btn-sm" onclick="navigate('videos')">← ভিডিও তালিকা</button>
+    <div class="player-split">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="video-frame">${playerHtml}</div>
+        <div class="card">
+          <h1 style="font-size:21px">${esc(v.title)}</h1>
+          <p class="muted tabular" style="margin-top:6px">${esc(v.category)} · ${esc(v.duration)} · ${fmtNum(v.views)} ভিউ · <span class="gold">+${v.rewardPoints} পয়েন্ট</span></p>
+          <p style="margin-top:12px;font-size:14px;color:#cfd6ee;line-height:1.6">${esc(v.description)}</p>
+          <div style="margin-top:16px;padding:14px;border-radius:14px;background:#19163b;border:1px solid #2f2861">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+              <strong id="watchTimerLabel" style="font-size:13px">${earned ? 'আজকের ভিডিও রিওয়ার্ড সম্পন্ন হয়েছে' : playerSecondsLeft > 0 ? 'পয়েন্ট আনলক হচ্ছে · ' + playerSecondsLeft + ' সেকেন্ড বাকি' : 'অভিনন্দন! +' + v.rewardPoints + ' পয়েন্ট সংগ্রহ করুন'}</strong>
+              ${earned
+                ? '<span class="green" style="font-size:12px;font-weight:700">✓ সম্পন্ন</span>'
+                : `<button class="btn btn-sm" id="watchClaimBtn" ${playerSecondsLeft > 0 ? 'disabled' : ''} onclick="claimVideoReward('${esc(v.id)}')">${playerSecondsLeft > 0 ? playerSecondsLeft + ' সেকেন্ড' : '+' + v.rewardPoints + ' পয়েন্ট নিন'}</button>`}
+            </div>
+            <div class="progress-bg"><div class="progress-fill" id="watchBar" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:8px">পরবর্তী ভিডিও</h3>
+        ${upNext.map(item => `
+          <div class="list-row" style="cursor:pointer" onclick="openVideo('${esc(item.id)}')">
+            <div>
+              <div style="font-size:13px;font-weight:700">${esc(item.title)}</div>
+              <div class="muted tabular">${esc(item.duration)} · +${item.rewardPoints} পয়েন্ট</div>
+            </div>
+            <span>▶</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function claimVideoReward(id) {
+  const user = currentUser();
+  const v = state.videos.find(x => x.id === id);
+  if (!user || !v || hasCompletion(user.uid, 'video', id)) return;
+  user.points += v.rewardPoints;
+  user.videosWatched += 1;
+  state.completions.push({ userId: user.uid, targetType: 'video', targetId: id, dateKey: todayKey() });
+  addTx(user, 'video', v.rewardPoints, 'ভিডিও দেখা: ' + v.title, 'completed');
+  saveState();
+  showToast('অভিনন্দন! +' + v.rewardPoints + ' পয়েন্ট যোগ হয়েছে।', 'ok');
+  render();
+}
+
+function dailyCheckIn() {
+  const user = currentUser();
+  if (!user) return;
+  if (user.lastCheckInDate === todayKey()) return showToast('আজকের চেক-ইন ইতিমধ্যেই নেওয়া হয়েছে।', 'err');
+  const bonus = state.settings.dailyCheckInPoints;
+  user.points += bonus;
+  user.tasksCompleted += 1;
+  user.lastCheckInDate = todayKey();
+  addTx(user, 'checkin', bonus, 'দৈনিক উপস্থিতি বোনাস (' + todayKey() + ')', 'completed');
+  saveState();
+  showToast('দৈনিক চেক-ইন সফল! +' + bonus + ' পয়েন্ট যোগ হয়েছে।', 'ok');
+  render();
+}
+
+function renderTasks(user) {
+  const checkedIn = user.lastCheckInDate === todayKey();
+  const activeTasks = state.tasks.filter(t => t.active);
+
+  return `
+    <h1 style="font-size:24px">উপার্জনের টাস্ক</h1>
+    <p class="muted" style="margin-top:4px">প্রতিদিন টাস্ক ও চেক-ইন সম্পন্ন করে পয়েন্ট বাড়ান।</p>
+
+    <div class="two-col" style="margin-top:18px">
+      <div class="card-accent">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <div>
+            <h2 style="font-size:16px">দৈনিক উপস্থিতি</h2>
+            <p class="muted" style="margin-top:4px">প্রতিদিন একবার চেক-ইন করে +${state.settings.dailyCheckInPoints} পয়েন্ট নিন।</p>
+          </div>
+          <span class="gold display tabular" style="font-size:18px;font-weight:800">+${state.settings.dailyCheckInPoints}</span>
+        </div>
+        <button class="btn btn-full" style="margin-top:14px" ${checkedIn ? 'disabled' : ''} onclick="dailyCheckIn()">
+          ${checkedIn ? '✓ আজকের চেক-ইন সম্পন্ন' : 'আজকের বোনাস নিন'}
+        </button>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;gap:10px">
+          <div>
+            <h2 style="font-size:16px">বন্ধু আমন্ত্রণ (রেফারেল)</h2>
+            <p class="muted" style="margin-top:4px">প্রতিটি সফল রেফারেলে বোনাস +${state.settings.referralBonusPoints} পয়েন্ট।</p>
+          </div>
+          <span class="gold display tabular" style="font-size:18px;font-weight:800">+${state.settings.referralBonusPoints}</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <div class="field" style="display:flex;align-items:center;justify-content:space-between">
+            <span class="muted">আপনার কোড</span>
+            <strong class="display">${esc(user.referralCode)}</strong>
+          </div>
+          <button class="btn btn-secondary" onclick="copyText('${esc(user.referralCode)}')">কপি</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px">
+      <h2 style="font-size:16px;margin-bottom:6px">বিজ্ঞাপন ও বোনাস টাস্ক</h2>
+      ${activeTasks.map(t => {
+        const done = hasCompletion(user.uid, 'task', t.id);
+        return `
+          <div class="list-row">
+            <div>
+              <div style="font-size:14px;font-weight:700">${esc(t.title)}</div>
+              <div class="muted tabular">${esc(t.subtitle)} · ${t.durationSeconds} সেকেন্ড · <span class="gold">+${t.rewardPoints} পয়েন্ট</span></div>
+            </div>
+            ${done
+              ? '<span class="green" style="font-size:12px;font-weight:700">✓ আজ সম্পন্ন</span>'
+              : `<button class="btn btn-sm" onclick="openAd('${esc(t.id)}')">শুরু করুন</button>`}
+          </div>`;
+      }).join('') || '<p class="muted" style="padding:16px 0">এখনো কোনো সক্রিয় টাস্ক নেই।</p>'}
+    </div>
+
+    ${state.settings.adNotice ? `<div class="notice" style="margin-top:16px">${esc(state.settings.adNotice)}</div>` : ''}
+  `;
+}
+
+function openAd(taskId) {
+  const task = state.tasks.find(t => t.id === taskId);
+  if (!task) return;
+  activeAdTask = task;
+  adSecondsLeft = Math.max(3, Number(task.durationSeconds) || 10);
+  const slotId = task.type === 'rewarded' ? state.settings.rewardedAdSlotId : state.settings.interstitialAdSlotId;
+  document.getElementById('adTitle').textContent = task.type === 'rewarded' ? 'Rewarded Video Ad' : 'Popup / Interstitial Ad';
+  document.getElementById('adTaskTitle').textContent = task.title;
+  document.getElementById('adUnitText').textContent = slotId ? (state.settings.adNetworkName || 'Ad Network') + ' · Unit: ' + slotId : (state.settings.adNetworkName || 'Ad Network') + ' বিজ্ঞাপন স্লট';
+  document.getElementById('adTimer').textContent = adSecondsLeft;
+  document.getElementById('adStatus').textContent = 'পয়েন্ট সংগ্রহ করতে আর ' + adSecondsLeft + ' সেকেন্ড অপেক্ষা করুন।';
+  const btn = document.getElementById('adClaimBtn');
+  btn.disabled = true;
+  btn.textContent = '+' + task.rewardPoints + ' পয়েন্ট নিন';
+  document.getElementById('adModal').classList.add('open');
+
+  clearInterval(adTimer);
+  adTimer = setInterval(() => {
+    adSecondsLeft = Math.max(0, adSecondsLeft - 1);
+    document.getElementById('adTimer').textContent = adSecondsLeft;
+    if (adSecondsLeft === 0) {
+      clearInterval(adTimer);
+      document.getElementById('adStatus').textContent = 'সময় সম্পন্ন হয়েছে! এখন পয়েন্ট সংগ্রহ করুন।';
+      btn.disabled = false;
+    } else {
+      document.getElementById('adStatus').textContent = 'পয়েন্ট সংগ্রহ করতে আর ' + adSecondsLeft + ' সেকেন্ড অপেক্ষা করুন।';
+    }
+  }, 1000);
+}
+
+function closeAd() {
+  clearInterval(adTimer);
+  activeAdTask = null;
+  document.getElementById('adModal').classList.remove('open');
+}
+
+function claimActiveAd() {
+  const user = currentUser();
+  if (!user || !activeAdTask || adSecondsLeft > 0) return;
+  const task = activeAdTask;
+  user.points += task.rewardPoints;
+  user.tasksCompleted += 1;
+  state.completions.push({ userId: user.uid, targetType: 'task', targetId: task.id, dateKey: todayKey() });
+  addTx(user, 'earn', task.rewardPoints, 'টাস্ক সম্পন্ন: ' + task.title, 'completed');
+  saveState();
+  closeAd();
+  showToast('অভিনন্দন! +' + task.rewardPoints + ' পয়েন্ট যোগ হয়েছে।', 'ok');
+  render();
+}
+
+function renderWallet(user) {
+  const myWd = state.withdrawals.filter(w => w.userId === user.uid);
+  const myTx = state.transactions.filter(t => t.userId === user.uid);
+  const stLabel = s => s === 'approved' ? 'অনুমোদিত' : s === 'rejected' ? 'বাতিল' : s === 'pending' ? 'অপেক্ষমাণ' : 'সম্পন্ন';
+  const stCls = s => (s === 'approved' || s === 'completed') ? 'green' : s === 'rejected' ? 'rose' : 'amber';
+
+  return `
+    <div class="card-accent" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+      <div>
+        <p class="muted">আমার ওয়ালেট ব্যালেন্স</p>
+        <div class="display gold tabular" style="font-size:38px;font-weight:800;margin-top:4px">${fmtNum(user.points)} <span style="font-size:15px;color:#b5bce0">পয়েন্ট</span></div>
+        <p class="muted tabular" style="margin-top:4px">মান ${fmtBdt(user.points)} · ${state.settings.pointsPerBdt} পয়েন্ট = ৳1 · সর্বনিম্ন উত্তোলন ${fmtNum(state.settings.minWithdrawPoints)}</p>
+      </div>
+      <button class="btn" onclick="navigate('withdraw')">উত্তোলনের আবেদন</button>
+    </div>
+
+    <div class="two-col" style="margin-top:18px">
+      <div class="card">
+        <h2 style="font-size:16px;margin-bottom:6px">উত্তোলনের আবেদনসমূহ</h2>
+        ${myWd.map(w => `
+          <div class="list-row">
+            <div>
+              <div class="tabular" style="font-size:14px;font-weight:700">${esc(w.method)} · ৳${w.amountBdt}</div>
+              <div class="muted tabular">${esc(w.accountNumber)} · ${fmtNum(w.points)} পয়েন্ট · ${esc(w.createdAt)}</div>
+              ${w.adminNote ? `<div class="muted" style="color:#cfd6ee;margin-top:2px">নোট: ${esc(w.adminNote)}</div>` : ''}
+            </div>
+            <span class="${stCls(w.status)}" style="font-size:12px;font-weight:700">${stLabel(w.status)}</span>
+          </div>`).join('') || '<p class="muted" style="padding:18px 0">এখনো কোনো উত্তোলনের আবেদন নেই।</p>'}
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:16px;margin-bottom:6px">লেনদেনের ইতিহাস</h2>
+        ${myTx.map(t => `
+          <div class="list-row">
+            <div>
+              <div style="font-size:13px;font-weight:600">${esc(t.description)}</div>
+              <div class="muted">${esc(t.createdAt)} · <span class="${stCls(t.status)}">${stLabel(t.status)}</span></div>
+            </div>
+            <strong class="display tabular ${t.amount > 0 ? 'green' : 'rose'}">${t.amount > 0 ? '+' + t.amount : t.amount}</strong>
+          </div>`).join('') || '<p class="muted" style="padding:18px 0">এখনো কোনো লেনদেন নেই।</p>'}
+      </div>
+    </div>
+  `;
+}
+
+function renderWithdraw(user) {
+  return `
+    <div style="max-width:540px;margin:0 auto">
+      <button class="btn btn-secondary btn-sm" onclick="navigate('wallet')">← ওয়ালেট</button>
+      <div class="card" style="margin-top:14px">
+        <h1 style="font-size:22px">রিওয়ার্ড উত্তোলন</h1>
+        <p class="muted tabular" style="margin-top:4px">বর্তমান ব্যালেন্স: <strong class="gold">${fmtNum(user.points)} পয়েন্ট</strong> (${fmtBdt(user.points)})</p>
+        <form onsubmit="submitWithdraw(event)" style="margin-top:18px;display:flex;flex-direction:column;gap:14px">
+          <div>
+            <label class="lbl" for="wdMethod">পেমেন্ট মাধ্যম</label>
+            <select id="wdMethod" class="field"><option value="bKash">bKash</option><option value="Nagad">Nagad</option></select>
+          </div>
+          <div>
+            <label class="lbl" for="wdPoints">পয়েন্টের পরিমাণ (সর্বনিম্ন ${state.settings.minWithdrawPoints})</label>
+            <input id="wdPoints" class="field tabular" type="number" min="${state.settings.minWithdrawPoints}" value="${state.settings.minWithdrawPoints}" required />
+          </div>
+          <div>
+            <label class="lbl" for="wdPhone">bKash / Nagad নম্বর (১১ সংখ্যা)</label>
+            <input id="wdPhone" class="field tabular" type="tel" maxlength="11" placeholder="017XXXXXXXX" required />
+          </div>
+          <button type="submit" class="btn btn-full">আবেদন জমা দিন</button>
+        </form>
+      </div>
+    </div>`;
+}
+
+function submitWithdraw(e) {
+  e.preventDefault();
+  const user = currentUser();
+  const method = document.getElementById('wdMethod').value;
+  const pts = Math.floor(Number(document.getElementById('wdPoints').value) || 0);
+  const phone = document.getElementById('wdPhone').value.trim();
+
+  if (!/^01[3-9][0-9]{8}$/.test(phone)) return showToast('সঠিক ১১ সংখ্যার নম্বর দিন (017XXXXXXXX)।', 'err');
+  if (pts < state.settings.minWithdrawPoints) return showToast('সর্বনিম্ন ' + state.settings.minWithdrawPoints + ' পয়েন্ট উত্তোলন করা যাবে।', 'err');
+  if (pts > user.points) return showToast('আপনার অ্যাকাউন্টে পর্যাপ্ত পয়েন্ট নেই।', 'err');
+
+  const rate = state.settings.pointsPerBdt > 0 ? state.settings.pointsPerBdt : 10;
+  const amountBdt = Number((pts / rate).toFixed(2));
+  user.points -= pts;
+  state.withdrawals.unshift({
+    id: 'wd_' + Date.now(),
+    userId: user.uid,
+    userName: user.displayName,
+    userEmail: user.email,
+    method,
+    accountNumber: phone,
+    points: pts,
+    amountBdt,
+    status: 'pending',
+    adminNote: '',
+    createdAt: new Date().toLocaleString('bn-BD', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  });
+  addTx(user, 'withdraw', -pts, method + ' উত্তোলন (' + phone + ') · ৳' + amountBdt, 'pending');
+  saveState();
+  showToast('উত্তোলনের আবেদন সফলভাবে জমা হয়েছে।', 'ok');
+  navigate('wallet');
+}
+
+function renderProfile(user) {
+  return `
+    <div style="max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
+          <div>
+            <h1 style="font-size:22px">${esc(user.displayName)}</h1>
+            <p class="muted" style="margin-top:4px">${esc(user.email)} · কোড: <strong style="color:#fff">${esc(user.referralCode)}</strong></p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="copyText('${esc(user.referralCode)}')">কোড কপি</button>
+        </div>
+        <div class="stats-strip tabular" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+          <div style="text-align:center"><div class="stat-val gold">${fmtNum(user.points)}</div><div class="muted">পয়েন্ট</div></div>
+          <div style="text-align:center"><div class="stat-val">${fmtNum(user.videosWatched)}</div><div class="muted">ভিডিও</div></div>
+          <div style="text-align:center"><div class="stat-val">${fmtNum(user.tasksCompleted)}</div><div class="muted">টাস্ক</div></div>
+        </div>
+      </div>
+
+      <form class="card" onsubmit="updateName(event)">
+        <h2 style="font-size:16px;margin-bottom:10px">নাম পরিবর্তন করুন</h2>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <input id="profileNameInput" class="field" style="flex:1;min-width:200px" value="${esc(user.displayName)}" required />
+          <button type="submit" class="btn">সংরক্ষণ</button>
+        </div>
+      </form>
+
+      <div class="card">
+        ${isAdmin(user) ? `<div class="list-row"><button class="btn btn-full" onclick="navigate('admin')">🛡 অ্যাডমিন ড্যাশবোর্ড খুলুন</button></div>` : ''}
+        <div class="list-row"><button class="btn btn-secondary btn-full" onclick="logout()">লগআউট করুন</button></div>
+      </div>
+    </div>`;
+}
+
+function updateName(e) {
+  e.preventDefault();
+  const user = currentUser();
+  const val = document.getElementById('profileNameInput').value.trim();
+  if (!val) return;
+  user.displayName = val;
+  saveState();
+  showToast('নাম আপডেট হয়েছে।', 'ok');
+  render();
+}
+
+function copyText(txt) {
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+  showToast('কপি হয়েছে: ' + txt, 'ok');
+}
+
+/* ==================== ADMIN ==================== */
+function renderAdmin(user) {
+  if (!isAdmin(user)) return '<div class="card">অ্যাডমিন অ্যাক্সেস নেই।</div>';
+  const pendingCount = state.withdrawals.filter(w => w.status === 'pending').length;
+  const approvedTotal = state.withdrawals.filter(w => w.status === 'approved').reduce((s, w) => s + Number(w.amountBdt || 0), 0);
+
+  const tabs = [
+    ['overview', 'ওভারভিউ'],
+    ['withdrawals', 'উত্তোলন (' + pendingCount + ')'],
+    ['videos', 'ভিডিও'],
+    ['tasks', 'টাস্ক'],
+    ['users', 'ব্যবহারকারী'],
+    ['settings', 'সেটিংস ও বিজ্ঞাপন']
+  ];
+
+  let body = '';
+  if (adminTab === 'overview') {
+    body = `
+      <div class="stats-strip tabular" style="margin-top:0">
+        <div><div class="muted">মোট ব্যবহারকারী</div><div class="stat-val">${state.users.length}</div></div>
+        <div><div class="muted">মোট ভিডিও</div><div class="stat-val">${state.videos.length}</div></div>
+        <div><div class="muted">পেন্ডিং উত্তোলন</div><div class="stat-val amber">${pendingCount}</div></div>
+        <div><div class="muted">অনুমোদিত পেমেন্ট</div><div class="stat-val green">৳${approvedTotal.toFixed(0)}</div></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:16px;margin-bottom:8px">দ্রুত ব্যবস্থাপনা</h3>
+        <p class="muted" style="line-height:1.6">বাম পাশের মেনু থেকে উত্তোলন অনুমোদন/বাতিল, নতুন ভিডিও ও টাস্ক যুক্ত, ব্যবহারকারী নিয়ন্ত্রণ এবং বিজ্ঞাপন ইউনিট সেটিংস পরিবর্তন করতে পারবেন।</p>
+      </div>`;
+  } else if (adminTab === 'withdrawals') {
+    const list = wdFilter === 'all' ? state.withdrawals : state.withdrawals.filter(w => w.status === wdFilter);
+    body = `
+      <div class="filters" style="margin-top:0">
+        ${[['pending','পেন্ডিং'],['approved','অনুমোদিত'],['rejected','বাতিল'],['all','সবগুলো']].map(([k,l]) => `<button class="chip ${wdFilter===k?'active':''}" onclick="wdFilter='${k}';render()">${l}</button>`).join('')}
+      </div>
+      <div style="margin-top:14px;display:flex;flex-direction:column;gap:12px">
+        ${list.map(w => `
+          <div class="card">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px">
+              <div>
+                <strong>${esc(w.userName)}</strong> <span class="muted">(${esc(w.userEmail)})</span>
+                <div class="muted tabular" style="margin-top:4px">${esc(w.method)}: <strong>${esc(w.accountNumber)}</strong> · ${fmtNum(w.points)} পয়েন্ট · <strong class="gold">৳${w.amountBdt}</strong></div>
+              </div>
+              <span class="${w.status==='approved'?'green':w.status==='rejected'?'rose':'amber'}" style="font-size:12px;font-weight:700">${w.status==='approved'?'অনুমোদিত':w.status==='rejected'?'বাতিল':'অপেক্ষমাণ'}</span>
+            </div>
+            ${w.status === 'pending' ? `
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+                <input class="field" style="flex:1;min-width:180px" id="note_${esc(w.id)}" placeholder="নোট বা TrxID (ঐচ্ছিক)" />
+                <button class="btn btn-green btn-sm" onclick="resolveWithdraw('${esc(w.id)}','approved')">অনুমোদন</button>
+                <button class="btn btn-red btn-sm" onclick="resolveWithdraw('${esc(w.id)}','rejected')">বাতিল ও ফেরত</button>
+              </div>` : (w.adminNote ? `<p class="muted" style="margin-top:8px">নোট: ${esc(w.adminNote)}</p>` : '')}
+          </div>`).join('') || '<div class="card muted">এই তালিকায় কোনো আবেদন নেই।</div>'}
+      </div>`;
+  } else if (adminTab === 'videos') {
+    const ev = state.videos.find(x => x.id === editingVideoId) || { title:'', description:'', category:'নাটক', duration:'08:00', videoUrl:'', rewardPoints:15, featured:false, active:true };
+    body = `
+      <form class="card" onsubmit="saveAdminVideo(event)" style="display:flex;flex-direction:column;gap:12px">
+        <h3 style="font-size:16px">${editingVideoId ? 'ভিডিও সম্পাদনা' : 'নতুন ভিডিও যুক্ত করুন'}</h3>
+        <div class="two-col">
+          <input id="avTitle" class="field" required placeholder="শিরোনাম" value="${esc(ev.title)}" />
+          <select id="avCat" class="field">${CATEGORIES.slice(1).map(c => `<option ${ev.category===c?'selected':''}>${c}</option>`).join('')}</select>
+          <input id="avUrl" class="field" required placeholder="YouTube বা MP4 URL" value="${esc(ev.videoUrl)}" style="grid-column:1/-1" />
+          <input id="avDur" class="field" placeholder="সময়কাল (08:30)" value="${esc(ev.duration)}" />
+          <input id="avPts" class="field tabular" type="number" min="0" max="100" value="${ev.rewardPoints}" />
+        </div>
+        <textarea id="avDesc" class="field" placeholder="সংক্ষিপ্ত বিবরণ">${esc(ev.description)}</textarea>
+        <div style="display:flex;gap:16px;font-size:13px">
+          <label><input type="checkbox" id="avFeat" ${ev.featured?'checked':''}/> জনপ্রিয়</label>
+          <label><input type="checkbox" id="avAct" ${ev.active?'checked':''}/> সক্রিয়</label>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="btn btn-sm">${editingVideoId ? 'আপডেট' : 'যোগ করুন'}</button>
+          ${editingVideoId ? `<button type="button" class="btn btn-secondary btn-sm" onclick="editingVideoId=null;render()">বাতিল</button>` : ''}
+        </div>
+      </form>
+      <div class="card" style="margin-top:14px">
+        ${state.videos.map(v => `
+          <div class="list-row">
+            <div>
+              <div style="font-size:14px;font-weight:700">${esc(v.title)}</div>
+              <div class="muted tabular">${esc(v.category)} · ${esc(v.duration)} · +${v.rewardPoints} পয়েন্ট · ${v.active?'সক্রিয়':'বন্ধ'}</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-secondary btn-sm" onclick="editingVideoId='${esc(v.id)}';render()">সম্পাদনা</button>
+              <button class="btn btn-red btn-sm" onclick="deleteVideo('${esc(v.id)}')">মুছুন</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  } else if (adminTab === 'tasks') {
+    const et = state.tasks.find(x => x.id === editingTaskId) || { title:'', subtitle:'', type:'rewarded', rewardPoints:15, durationSeconds:15, active:true };
+    body = `
+      <form class="card" onsubmit="saveAdminTask(event)" style="display:flex;flex-direction:column;gap:12px">
+        <h3 style="font-size:16px">${editingTaskId ? 'টাস্ক সম্পাদনা' : 'নতুন টাস্ক যুক্ত করুন'}</h3>
+        <div class="two-col">
+          <input id="atTitle" class="field" required placeholder="টাস্কের নাম" value="${esc(et.title)}" />
+          <select id="atType" class="field"><option value="rewarded" ${et.type==='rewarded'?'selected':''}>Rewarded Video Ad</option><option value="popup" ${et.type==='popup'?'selected':''}>Popup / Interstitial</option></select>
+          <input id="atSub" class="field" placeholder="বর্ণনা" value="${esc(et.subtitle)}" style="grid-column:1/-1" />
+          <input id="atPts" class="field tabular" type="number" min="1" max="100" value="${et.rewardPoints}" />
+          <input id="atSec" class="field tabular" type="number" min="3" max="120" value="${et.durationSeconds}" />
+        </div>
+        <label style="font-size:13px"><input type="checkbox" id="atAct" ${et.active?'checked':''}/> সক্রিয়</label>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="btn btn-sm">${editingTaskId ? 'আপডেট' : 'যোগ করুন'}</button>
+          ${editingTaskId ? `<button type="button" class="btn btn-secondary btn-sm" onclick="editingTaskId=null;render()">বাতিল</button>` : ''}
+        </div>
+      </form>
+      <div class="card" style="margin-top:14px">
+        ${state.tasks.map(t => `
+          <div class="list-row">
+            <div>
+              <div style="font-size:14px;font-weight:700">${esc(t.title)}</div>
+              <div class="muted tabular">${esc(t.subtitle)} · ${t.durationSeconds} সেকেন্ড · +${t.rewardPoints} পয়েন্ট · ${t.active?'সক্রিয়':'বন্ধ'}</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-secondary btn-sm" onclick="editingTaskId='${esc(t.id)}';render()">সম্পাদনা</button>
+              <button class="btn btn-red btn-sm" onclick="deleteTask('${esc(t.id)}')">মুছুন</button>
+            </div>
+          </div>`).join('')}
+      </div>`;
+  } else if (adminTab === 'users') {
+    body = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ব্যবহারকারী</th><th class="num">পয়েন্ট</th><th class="num">ভিডিও</th><th class="num">অ্যাকশন</th></tr></thead>
+          <tbody>
+            ${state.users.map(u => `
+              <tr>
+                <td><strong>${esc(u.displayName)}</strong><div class="muted">${esc(u.email)}</div></td>
+                <td class="num gold tabular" style="font-weight:700">${fmtNum(u.points)}</td>
+                <td class="num tabular">${fmtNum(u.videosWatched)}</td>
+                <td class="num"><button class="btn btn-secondary btn-sm" onclick="bonusUser('${esc(u.uid)}',50)">+50 পয়েন্ট</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  } else if (adminTab === 'settings') {
+    const s = state.settings;
+    body = `
+      <form class="card" onsubmit="saveAdminSettings(event)" style="display:flex;flex-direction:column;gap:14px">
+        <h3 style="font-size:16px">অ্যাপ ও বিজ্ঞাপন সেটিংস</h3>
+        <div class="two-col">
+          <div><label class="lbl">অ্যাপের নাম</label><input id="stName" class="field" required value="${esc(s.appName)}" /></div>
+          <div><label class="lbl">সর্বনিম্ন উত্তোলন পয়েন্ট</label><input id="stMin" class="field tabular" type="number" min="10" value="${s.minWithdrawPoints}" /></div>
+          <div><label class="lbl">কত পয়েন্ট = ৳1</label><input id="stRate" class="field tabular" type="number" min="1" value="${s.pointsPerBdt}" /></div>
+          <div><label class="lbl">দৈনিক চেক-ইন বোনাস</label><input id="stCheck" class="field tabular" type="number" min="1" max="100" value="${s.dailyCheckInPoints}" /></div>
+          <div><label class="lbl">রেফারেল বোনাস</label><input id="stRef" class="field tabular" type="number" min="1" value="${s.referralBonusPoints}" /></div>
+          <div><label class="lbl">Ad Network নাম</label><input id="stAdNet" class="field" value="${esc(s.adNetworkName)}" /></div>
+          <div><label class="lbl">Rewarded Ad Unit ID</label><input id="stRew" class="field" value="${esc(s.rewardedAdSlotId)}" placeholder="ca-app-pub-..." /></div>
+          <div><label class="lbl">Interstitial Ad Unit ID</label><input id="stInt" class="field" value="${esc(s.interstitialAdSlotId)}" placeholder="ca-app-pub-..." /></div>
+        </div>
+        <div><label class="lbl">হোম পেজ ঘোষণা</label><input id="stAnn" class="field" value="${esc(s.announcement)}" /></div>
+        <div><label class="lbl">টাস্ক পেজ বিজ্ঞাপন নোট</label><textarea id="stNotice" class="field">${esc(s.adNotice)}</textarea></div>
+        <button type="submit" class="btn">সেটিংস সংরক্ষণ করুন</button>
+      </form>`;
+  }
+
+  return `
+    <h1 style="font-size:24px">অ্যাডমিন ড্যাশবোর্ড</h1>
+    <p class="muted" style="margin-top:4px">Video BD ব্যবস্থাপনা প্যানেল</p>
+    <div class="admin-split">
+      <div class="admin-tabs">
+        ${tabs.map(([id, label]) => `<button class="${adminTab===id?'active':''}" onclick="adminTab='${id}';render()">${label}</button>`).join('')}
+      </div>
+      <div>${body}</div>
+    </div>`;
+}
+
+function resolveWithdraw(id, status) {
+  const w = state.withdrawals.find(x => x.id === id);
+  if (!w || w.status !== 'pending') return;
+  const noteEl = document.getElementById('note_' + id);
+  w.status = status;
+  w.adminNote = noteEl ? noteEl.value.trim() : '';
+  if (status === 'rejected') {
+    const u = state.users.find(x => x.uid === w.userId);
+    if (u) {
+      u.points += w.points;
+      addTx(u, 'refund', w.points, 'উত্তোলন বাতিল ও পয়েন্ট ফেরত (' + w.method + ')', 'approved');
+    }
+  }
+  saveState();
+  showToast(status === 'approved' ? 'উত্তোলন অনুমোদিত হয়েছে।' : 'বাতিল করে পয়েন্ট ফেরত দেওয়া হয়েছে।', 'ok');
+  render();
+}
+
+function saveAdminVideo(e) {
+  e.preventDefault();
+  const data = {
+    title: document.getElementById('avTitle').value.trim(),
+    category: document.getElementById('avCat').value,
+    videoUrl: document.getElementById('avUrl').value.trim(),
+    duration: document.getElementById('avDur').value.trim() || '08:00',
+    rewardPoints: Math.min(100, Math.max(0, Number(document.getElementById('avPts').value) || 0)),
+    description: document.getElementById('avDesc').value.trim(),
+    featured: document.getElementById('avFeat').checked,
+    active: document.getElementById('avAct').checked
+  };
+  if (editingVideoId) {
+    const idx = state.videos.findIndex(x => x.id === editingVideoId);
+    if (idx >= 0) state.videos[idx] = { ...state.videos[idx], ...data };
+    editingVideoId = null;
+  } else {
+    state.videos.unshift({ id: 'vid_' + Date.now(), views: 0, ...data });
+  }
+  saveState();
+  showToast('ভিডিও সংরক্ষিত হয়েছে।', 'ok');
+  render();
+}
+
+function deleteVideo(id) {
+  state.videos = state.videos.filter(x => x.id !== id);
+  saveState();
+  showToast('ভিডিও মুছে ফেলা হয়েছে।');
+  render();
+}
+
+function saveAdminTask(e) {
+  e.preventDefault();
+  const data = {
+    title: document.getElementById('atTitle').value.trim(),
+    type: document.getElementById('atType').value,
+    subtitle: document.getElementById('atSub').value.trim(),
+    rewardPoints: Math.min(100, Math.max(1, Number(document.getElementById('atPts').value) || 10)),
+    durationSeconds: Math.min(120, Math.max(3, Number(document.getElementById('atSec').value) || 10)),
+    active: document.getElementById('atAct').checked
+  };
+  if (editingTaskId) {
+    const idx = state.tasks.findIndex(x => x.id === editingTaskId);
+    if (idx >= 0) state.tasks[idx] = { ...state.tasks[idx], ...data };
+    editingTaskId = null;
+  } else {
+    state.tasks.push({ id: 'task_' + Date.now(), ...data });
+  }
+  saveState();
+  showToast('টাস্ক সংরক্ষিত হয়েছে।', 'ok');
+  render();
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  saveState();
+  showToast('টাস্ক মুছে ফেলা হয়েছে।');
+  render();
+}
+
+function bonusUser(uid, pts) {
+  const u = state.users.find(x => x.uid === uid);
+  if (!u) return;
+  u.points += pts;
+  addTx(u, 'admin', pts, 'অ্যাডমিন বোনাস (+' + pts + ')', 'completed');
+  saveState();
+  showToast('+' + pts + ' পয়েন্ট যোগ হয়েছে।', 'ok');
+  render();
+}
+
+function saveAdminSettings(e) {
+  e.preventDefault();
+  state.settings = {
+    ...state.settings,
+    appName: document.getElementById('stName').value.trim() || 'Video BD',
+    minWithdrawPoints: Math.max(10, Number(document.getElementById('stMin').value) || 500),
+    pointsPerBdt: Math.max(1, Number(document.getElementById('stRate').value) || 10),
+    dailyCheckInPoints: Math.min(100, Math.max(1, Number(document.getElementById('stCheck').value) || 20)),
+    referralBonusPoints: Math.max(1, Number(document.getElementById('stRef').value) || 50),
+    adNetworkName: document.getElementById('stAdNet').value.trim(),
+    rewardedAdSlotId: document.getElementById('stRew').value.trim(),
+    interstitialAdSlotId: document.getElementById('stInt').value.trim(),
+    announcement: document.getElementById('stAnn').value.trim(),
+    adNotice: document.getElementById('stNotice').value.trim()
+  };
+  saveState();
+  showToast('সেটিংস সংরক্ষিত হয়েছে।', 'ok');
+  render();
+}
+
+function render() {
+  const user = currentUser();
+  if (!user) return renderAuth();
+  document.getElementById('authRoot').classList.add('hidden');
+  document.getElementById('appRoot').classList.remove('hidden');
+  renderNav(user);
+
+  let html = '';
+  if (currentPage === 'home') html = renderHome(user);
+  else if (currentPage === 'videos') html = renderVideos(user);
+  else if (currentPage === 'player') html = renderPlayer(user);
+  else if (currentPage === 'tasks') html = renderTasks(user);
+  else if (currentPage === 'wallet') html = renderWallet(user);
+  else if (currentPage === 'withdraw') html = renderWithdraw(user);
+  else if (currentPage === 'profile') html = renderProfile(user);
+  else if (currentPage === 'admin') html = renderAdmin(user);
+  document.getElementById('mainView').innerHTML = html;
+}
+
+render();
+</script>
+</body>
+</html>
