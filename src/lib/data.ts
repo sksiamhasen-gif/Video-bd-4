@@ -14,7 +14,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import {db, handleFirestoreError, OperationType} from './firebase';
+import {auth, db, handleFirestoreError, OperationType} from './firebase';
 import {
   generateReferralCode,
   getTodayDateKey,
@@ -24,6 +24,8 @@ import {
   AppSettings,
   BOOTSTRAP_ADMIN_EMAIL,
   DEFAULT_APP_SETTINGS,
+  DEFAULT_DIRECT_AD_URL,
+  SECONDARY_DIRECT_AD_URL,
   TaskCompletion,
   TaskItem,
   TaskType,
@@ -444,7 +446,7 @@ export async function submitWithdrawalRequest(
     batch.set(doc(db, 'withdrawals', withdrawalId), {
       userId: profile.uid,
       userName: clampText(profile.displayName, VALIDATION_LIMITS.DISPLAY_NAME_MAX),
-      userEmail: clampText(profile.email, VALIDATION_LIMITS.EMAIL_MAX),
+      userEmail: clampText(auth.currentUser?.email || '', VALIDATION_LIMITS.EMAIL_MAX),
       method,
       accountNumber: cleanPhone,
       points: cleanPoints,
@@ -777,7 +779,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       type: 'rewarded',
       rewardPoints: 25,
       durationSeconds: 15,
-      adTagUrl: '',
+      adTagUrl: DEFAULT_DIRECT_AD_URL,
       active: true,
     },
     {
@@ -787,7 +789,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       type: 'popup',
       rewardPoints: 15,
       durationSeconds: 10,
-      adTagUrl: '',
+      adTagUrl: SECONDARY_DIRECT_AD_URL,
       active: true,
     },
     {
@@ -797,7 +799,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       type: 'rewarded',
       rewardPoints: 10,
       durationSeconds: 5,
-      adTagUrl: '',
+      adTagUrl: DEFAULT_DIRECT_AD_URL,
       active: true,
     },
   ];

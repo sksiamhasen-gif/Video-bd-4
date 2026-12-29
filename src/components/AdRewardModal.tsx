@@ -1,6 +1,7 @@
-import {Coins, Tv, X} from 'lucide-react';
+import {Coins, ExternalLink, Tv, X} from 'lucide-react';
 import {useEffect, useState} from 'react';
-import {AppSettings, TaskItem} from '../types/app';
+import {formatSafeHttpUrl} from '../lib/media';
+import {AppSettings, DEFAULT_DIRECT_AD_URL, SECONDARY_DIRECT_AD_URL, TaskItem} from '../types/app';
 
 interface AdRewardModalProps {
   task: TaskItem | null;
@@ -37,6 +38,7 @@ export function AdRewardModal({
     task.type === 'rewarded'
       ? settings.rewardedAdSlotId
       : settings.interstitialAdSlotId;
+  const safeAdUrl = formatSafeHttpUrl(task.adTagUrl || DEFAULT_DIRECT_AD_URL);
 
   const handleClaim = async () => {
     if (claiming || secondsLeft > 0) return;
@@ -73,7 +75,7 @@ export function AdRewardModal({
           </button>
         </div>
 
-        <div className="my-4 flex h-40 flex-col items-center justify-center rounded-2xl border border-dashed border-[#4d5691] bg-[#0b0e20] px-4">
+        <div className="my-4 flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#4d5691] bg-[#0b0e20] px-4 py-6">
           <Tv className="h-8 w-8 text-[#a78bfa]" />
           <p className="mt-2.5 text-sm font-bold text-white">{task.title}</p>
           <p className="mt-1 text-xs text-[#9ca6c8]">
@@ -81,6 +83,30 @@ export function AdRewardModal({
               ? `${settings.adNetworkName || 'Ad Network'} · Unit: ${slotId}`
               : `${settings.adNetworkName || 'Ad Network'} বিজ্ঞাপন স্লট`}
           </p>
+          {safeAdUrl && (
+            <div className="mt-3.5 flex flex-wrap items-center justify-center gap-2">
+              <a
+                href={safeAdUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#4c3f99] bg-[#221c4d] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2f2769]"
+              >
+                বিজ্ঞাপন ওপেন করুন
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              {safeAdUrl !== SECONDARY_DIRECT_AD_URL && (
+                <a
+                  href={SECONDARY_DIRECT_AD_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#3a4273] bg-[#171c3a] px-4 py-2 text-xs font-semibold text-[#e2e8ff] transition hover:bg-[#222952]"
+                >
+                  বিকল্প বিজ্ঞাপন
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="font-display text-4xl font-extrabold text-[#facc15] tabular-nums">

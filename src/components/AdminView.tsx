@@ -27,6 +27,7 @@ import {
 } from '../lib/media';
 import {
   AppSettings,
+  DEFAULT_DIRECT_AD_URL,
   TaskItem,
   TaskType,
   UserProfile,
@@ -92,7 +93,7 @@ const EMPTY_TASK: TaskInput = {
   type: 'rewarded',
   rewardPoints: 15,
   durationSeconds: 15,
-  adTagUrl: '',
+  adTagUrl: DEFAULT_DIRECT_AD_URL,
   active: true,
 };
 
@@ -716,6 +717,16 @@ export function AdminView({
                       setTaskForm({...taskForm, durationSeconds: Number(e.target.value)})
                     }
                     className="min-h-[44px] rounded-xl border border-[#323a69] bg-[#0b0e20] px-3.5 text-sm text-white tabular-nums focus:border-[#7c3aed] focus:outline-none"
+                  />
+                  <input
+                    type="url"
+                    maxLength={600}
+                    placeholder="বিজ্ঞাপন লিংক (Direct Link URL)"
+                    value={taskForm.adTagUrl}
+                    onChange={(e) =>
+                      setTaskForm({...taskForm, adTagUrl: e.target.value})
+                    }
+                    className="min-h-[44px] rounded-xl border border-[#323a69] bg-[#0b0e20] px-3.5 text-sm text-white focus:border-[#7c3aed] focus:outline-none sm:col-span-2"
                   />
                 </div>
                 <label className="inline-flex items-center gap-2 text-xs text-[#cfd6ee]">

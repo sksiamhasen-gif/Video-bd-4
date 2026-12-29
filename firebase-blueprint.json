@@ -18,8 +18,6 @@
         },
         "email": {
           "type": "string",
-          "format": "email",
-          "minLength": 3,
           "maxLength": 200
         },
         "photoURL": {
@@ -284,8 +282,6 @@
         },
         "userEmail": {
           "type": "string",
-          "format": "email",
-          "minLength": 3,
           "maxLength": 200
         },
         "method": {

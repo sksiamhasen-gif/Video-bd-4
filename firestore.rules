@@ -23,6 +23,17 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isAuthenticatedMember() {
+      return isSignedIn() && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function matchesAuthEmail(value) {
+      return (
+        ('email' in request.auth.token && request.auth.token.email is string && value == request.auth.token.email) ||
+        (!('email' in request.auth.token && request.auth.token.email is string) && value == '')
+      );
+    }
+
     function isValidId(id) {
       return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
@@ -53,7 +64,7 @@ service cloud.firestore {
         ])
         && data.uid is string && isValidId(data.uid)
         && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
-        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.email is string && data.email.size() <= 200
         && data.photoURL is string && data.photoURL.size() <= 600
         && data.points is int && data.points >= 0 && data.points <= 100000000
         && data.videosWatched is int && data.videosWatched >= 0 && data.videosWatched <= 1000000
@@ -147,7 +158,7 @@ service cloud.firestore {
         ])
         && data.userId is string && isValidId(data.userId)
         && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120
-        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 200
+        && data.userEmail is string && data.userEmail.size() <= 200
         && data.method in ['bKash', 'Nagad']
         && data.accountNumber is string && data.accountNumber.size() == 11 && data.accountNumber.matches('^01[3-9][0-9]{8}$')
         && data.points is int && data.points >= 1 && data.points <= 1000000
@@ -206,11 +217,11 @@ service cloud.firestore {
       allow list: if isAdmin();
 
       allow create: if isValidId(userId)
-        && isVerifiedUser()
+        && isAuthenticatedMember()
         && isOwner(userId)
         && isValidUserProfile(incoming())
         && incoming().uid == request.auth.uid
-        && incoming().email == request.auth.token.email
+        && matchesAuthEmail(incoming().email)
         && incoming().points == 0
         && incoming().videosWatched == 0
         && incoming().tasksCompleted == 0
@@ -221,7 +232,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow update: if isValidId(userId)
-        && isVerifiedUser()
+        && isAuthenticatedMember()
         && isValidUserProfile(incoming())
         && incoming().uid == existing().uid
         && incoming().email == existing().email
@@ -293,7 +304,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time;
 
       allow update: if isValidId(videoId)
-        && isVerifiedUser()
+        && isAuthenticatedMember()
         && isValidVideo(incoming())
         && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
@@ -335,7 +346,7 @@ service cloud.firestore {
       allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
 
       allow create: if isValidId(txId)
-        && isVerifiedUser()
+        && isAuthenticatedMember()
         && isValidTransaction(incoming())
         && incoming().createdAt == request.time
         && (
@@ -360,10 +371,10 @@ service cloud.firestore {
       allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
 
       allow create: if isValidId(withdrawalId)
-        && isVerifiedUser()
+        && isAuthenticatedMember()
         && isValidWithdrawal(incoming())
         && incoming().userId == request.auth.uid
-        && incoming().userEmail == request.auth.token.email
+        && matchesAuthEmail(incoming().userEmail)
         && incoming().status == 'pending'
         && incoming().adminNote == ''
         && incoming().createdAt == request.time
@@ -406,7 +417,7 @@ service cloud.firestore {
       allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
 
       allow create: if isValidId(completionId)
-        && isVerifiedUser()
+        && isAuthenticatedMember()
         && isValidTaskCompletion(incoming())
         && incoming().userId == request.auth.uid
         && incoming().pointsEarned <= 100

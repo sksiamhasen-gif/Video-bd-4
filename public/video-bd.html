@@ -9,6 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://quge5.com/88/tag.min.js" data-zone="329323" async data-cfasync="false"></script>
+<script src="https://5gvci.com/act/files/tag.min.js?z=12599347" data-cfasync="false" async></script>
+<script>(function(s){s.dataset.zone='12599367',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12599374',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12599409',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <style>
   :root {
     --bg: #090c1a;
@@ -485,6 +490,10 @@
       <div style="font-size:28px">📺</div>
       <div id="adTaskTitle" style="font-weight:700;margin-top:8px"></div>
       <div id="adUnitText" class="muted" style="margin-top:4px"></div>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
+        <a id="adLinkBtn" href="https://uplcm.com/4/12599345" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display:inline-flex;text-decoration:none">বিজ্ঞাপন ওপেন করুন ↗</a>
+        <a id="adLinkBtn2" href="https://uplcm.com/4/12599377" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display:inline-flex;text-decoration:none">বিকল্প বিজ্ঞাপন ↗</a>
+      </div>
     </div>
     <div id="adTimer" class="display gold tabular" style="font-size:38px;font-weight:800">15</div>
     <p id="adStatus" class="muted" style="margin-top:6px"></p>
@@ -499,6 +508,8 @@
 
 <script>
 const ADMIN_EMAIL = 'ionahed58@gmail.com';
+const DEFAULT_DIRECT_AD_URL = 'https://uplcm.com/4/12599345';
+const SECONDARY_DIRECT_AD_URL = 'https://uplcm.com/4/12599377';
 const STORAGE_KEY = 'videobd_standalone_state_v1';
 const CATEGORIES = ['সবগুলো', 'নাটক', 'কার্টুন', 'শিক্ষা', 'ভ্রমণ', 'সংগীত'];
 const THUMB_GRADIENTS = {
@@ -566,9 +577,9 @@ function defaultState() {
       }
     ],
     tasks: [
-      { id: 'task_1', title: 'ভিডিও বিজ্ঞাপন দেখুন', subtitle: 'Rewarded Video Ad', type: 'rewarded', rewardPoints: 25, durationSeconds: 15, active: true },
-      { id: 'task_2', title: 'স্পনসর পেজ ভিজিট', subtitle: 'Popup / Interstitial Ad', type: 'popup', rewardPoints: 15, durationSeconds: 10, active: true },
-      { id: 'task_3', title: 'বোনাস শর্ট অ্যাড', subtitle: 'Rewarded Spot', type: 'rewarded', rewardPoints: 10, durationSeconds: 5, active: true }
+      { id: 'task_1', title: 'ভিডিও বিজ্ঞাপন দেখুন', subtitle: 'Rewarded Video Ad', type: 'rewarded', rewardPoints: 25, durationSeconds: 15, adTagUrl: DEFAULT_DIRECT_AD_URL, active: true },
+      { id: 'task_2', title: 'স্পনসর পেজ ভিজিট', subtitle: 'Popup / Interstitial Ad', type: 'popup', rewardPoints: 15, durationSeconds: 10, adTagUrl: SECONDARY_DIRECT_AD_URL, active: true },
+      { id: 'task_3', title: 'বোনাস শর্ট অ্যাড', subtitle: 'Rewarded Spot', type: 'rewarded', rewardPoints: 10, durationSeconds: 5, adTagUrl: DEFAULT_DIRECT_AD_URL, active: true }
     ],
     transactions: [],
     withdrawals: [],
@@ -612,6 +623,9 @@ function loadState() {
           ['vid_1', 'vid_2', 'vid_3', 'vid_4', 'vid_5'].includes(v.id) ? { ...v, rewardPoints: 5 } : v
         );
       }
+    }
+    if (Array.isArray(merged.tasks)) {
+      merged.tasks = merged.tasks.map(t => t.adTagUrl ? t : { ...t, adTagUrl: DEFAULT_DIRECT_AD_URL });
     }
     return merged;
   } catch {
@@ -1072,6 +1086,15 @@ function openAd(taskId) {
   document.getElementById('adTitle').textContent = task.type === 'rewarded' ? 'Rewarded Video Ad' : 'Popup / Interstitial Ad';
   document.getElementById('adTaskTitle').textContent = task.title;
   document.getElementById('adUnitText').textContent = slotId ? (state.settings.adNetworkName || 'Ad Network') + ' · Unit: ' + slotId : (state.settings.adNetworkName || 'Ad Network') + ' বিজ্ঞাপন স্লট';
+  const adLink = document.getElementById('adLinkBtn');
+  const adLink2 = document.getElementById('adLinkBtn2');
+  const rawUrl = (task.adTagUrl || DEFAULT_DIRECT_AD_URL).trim();
+  const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : DEFAULT_DIRECT_AD_URL;
+  if (adLink) adLink.href = safeUrl;
+  if (adLink2) {
+    adLink2.href = SECONDARY_DIRECT_AD_URL;
+    adLink2.style.display = safeUrl === SECONDARY_DIRECT_AD_URL ? 'none' : 'inline-flex';
+  }
   document.getElementById('adTimer').textContent = adSecondsLeft;
   document.getElementById('adStatus').textContent = 'পয়েন্ট সংগ্রহ করতে আর ' + adSecondsLeft + ' সেকেন্ড অপেক্ষা করুন।';
   const btn = document.getElementById('adClaimBtn');
@@ -1354,7 +1377,7 @@ function renderAdmin(user) {
           </div>`).join('')}
       </div>`;
   } else if (adminTab === 'tasks') {
-    const et = state.tasks.find(x => x.id === editingTaskId) || { title:'', subtitle:'', type:'rewarded', rewardPoints:15, durationSeconds:15, active:true };
+    const et = state.tasks.find(x => x.id === editingTaskId) || { title:'', subtitle:'', type:'rewarded', rewardPoints:15, durationSeconds:15, adTagUrl:DEFAULT_DIRECT_AD_URL, active:true };
     body = `
       <form class="card" onsubmit="saveAdminTask(event)" style="display:flex;flex-direction:column;gap:12px">
         <h3 style="font-size:16px">${editingTaskId ? 'টাস্ক সম্পাদনা' : 'নতুন টাস্ক যুক্ত করুন'}</h3>
@@ -1364,6 +1387,7 @@ function renderAdmin(user) {
           <input id="atSub" class="field" placeholder="বর্ণনা" value="${esc(et.subtitle)}" style="grid-column:1/-1" />
           <input id="atPts" class="field tabular" type="number" min="1" max="100" value="${et.rewardPoints}" />
           <input id="atSec" class="field tabular" type="number" min="3" max="120" value="${et.durationSeconds}" />
+          <input id="atUrl" class="field" type="url" placeholder="বিজ্ঞাপন লিংক (Direct Link URL)" value="${esc(et.adTagUrl || '')}" style="grid-column:1/-1" />
         </div>
         <label style="font-size:13px"><input type="checkbox" id="atAct" ${et.active?'checked':''}/> সক্রিয়</label>
         <div style="display:flex;gap:8px">
@@ -1489,6 +1513,7 @@ function saveAdminTask(e) {
     subtitle: document.getElementById('atSub').value.trim(),
     rewardPoints: Math.min(100, Math.max(1, Number(document.getElementById('atPts').value) || 10)),
     durationSeconds: Math.min(120, Math.max(3, Number(document.getElementById('atSec').value) || 10)),
+    adTagUrl: (document.getElementById('atUrl').value || '').trim(),
     active: document.getElementById('atAct').checked
   };
   if (editingTaskId) {
