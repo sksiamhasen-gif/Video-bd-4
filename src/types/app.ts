@@ -3,6 +3,12 @@ import {Timestamp} from 'firebase/firestore';
 export const BOOTSTRAP_ADMIN_EMAIL = 'ionahed58@gmail.com';
 export const DEFAULT_DIRECT_AD_URL = 'https://uplcm.com/4/12599345';
 export const SECONDARY_DIRECT_AD_URL = 'https://uplcm.com/4/12599377';
+export const DIRECT_AD_URLS = [
+  'https://uplcm.com/4/12599345',
+  'https://uplcm.com/4/12599377',
+  'https://uplcm.com/4/12599473',
+  'https://uplcm.com/4/12609345',
+] as const;
 
 export const VALIDATION_LIMITS = {
   ID_REGEX: /^[a-zA-Z0-9_-]+$/,

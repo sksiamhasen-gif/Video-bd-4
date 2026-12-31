@@ -25,7 +25,7 @@ import {
   BOOTSTRAP_ADMIN_EMAIL,
   DEFAULT_APP_SETTINGS,
   DEFAULT_DIRECT_AD_URL,
-  SECONDARY_DIRECT_AD_URL,
+  DIRECT_AD_URLS,
   TaskCompletion,
   TaskItem,
   TaskType,
@@ -201,10 +201,11 @@ export async function fetchTasks(includeInactive = false): Promise<TaskItem[]> {
   const path = 'tasks';
   try {
     const q = includeInactive
-      ? query(collection(db, 'tasks'), limit(40))
-      : query(collection(db, 'tasks'), where('active', '==', true), limit(40));
+      ? query(collection(db, 'tasks'), limit(60))
+      : query(collection(db, 'tasks'), where('active', '==', true), limit(60));
     const snap = await getDocs(q);
     const items = snap.docs.map((d) => ({id: d.id, ...(d.data() as Omit<TaskItem, 'id'>)}));
+    items.sort((a, b) => a.id.localeCompare(b.id, undefined, {numeric: true}));
     return items;
   } catch (error) {
     handleFirestoreError(error, OperationType.LIST, path);
@@ -261,7 +262,7 @@ export async function fetchUserCompletions(uid: string): Promise<TaskCompletion[
     const q = query(
       collection(db, 'taskCompletions'),
       where('userId', '==', uid),
-      limit(80),
+      limit(120),
     );
     const snap = await getDocs(q);
     return snap.docs.map((d) => ({
@@ -775,31 +776,41 @@ export async function adminSeedStarterCatalog(): Promise<void> {
     {
       id: 'task_rewarded_video_1',
       title: 'ভিডিও বিজ্ঞাপন দেখুন',
-      subtitle: 'Rewarded Video Ad · ১৫ সেকেন্ড দেখুন',
+      subtitle: 'Rewarded Video Ad · ৩০ সেকেন্ড দেখুন',
       type: 'rewarded',
       rewardPoints: 25,
-      durationSeconds: 15,
-      adTagUrl: DEFAULT_DIRECT_AD_URL,
+      durationSeconds: 30,
+      adTagUrl: DIRECT_AD_URLS[0],
       active: true,
     },
     {
       id: 'task_sponsor_visit_1',
       title: 'স্পনসর পেজ ভিজিট',
-      subtitle: 'Popup / Interstitial Ad · ১০ সেকেন্ড থাকুন',
+      subtitle: 'Popup / Interstitial Ad · ৩০ সেকেন্ড থাকুন',
       type: 'popup',
       rewardPoints: 15,
-      durationSeconds: 10,
-      adTagUrl: SECONDARY_DIRECT_AD_URL,
+      durationSeconds: 30,
+      adTagUrl: DIRECT_AD_URLS[1],
       active: true,
     },
     {
       id: 'task_daily_bonus_1',
       title: 'বোনাস শর্ট অ্যাড',
-      subtitle: 'Rewarded Spot · ৫ সেকেন্ডে দ্রুত পয়েন্ট',
+      subtitle: 'Rewarded Spot · ৩০ সেকেন্ডে পয়েন্ট',
       type: 'rewarded',
       rewardPoints: 10,
-      durationSeconds: 5,
-      adTagUrl: DEFAULT_DIRECT_AD_URL,
+      durationSeconds: 30,
+      adTagUrl: DIRECT_AD_URLS[2],
+      active: true,
+    },
+    {
+      id: 'task_direct_link_4',
+      title: 'বিশেষ ডিরেক্ট অ্যাড',
+      subtitle: 'Direct Link Ad · ৩০ সেকেন্ড দেখুন',
+      type: 'popup',
+      rewardPoints: 15,
+      durationSeconds: 30,
+      adTagUrl: DIRECT_AD_URLS[3],
       active: true,
     },
   ];
@@ -834,6 +845,52 @@ export async function adminSeedStarterCatalog(): Promise<void> {
         durationSeconds: t.durationSeconds,
         adTagUrl: t.adTagUrl,
         active: t.active,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    }
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export function buildDefaultDailyTasks30(): TaskItem[] {
+  const list: TaskItem[] = [];
+  for (let i = 1; i <= 30; i++) {
+    const padded = String(i).padStart(2, '0');
+    const isRewarded = i % 2 === 1;
+    list.push({
+      id: `daily_task_${padded}`,
+      title: `দৈনিক টাস্ক ${i}`,
+      subtitle: isRewarded
+        ? 'Rewarded Ad · ৩০ সেকেন্ড দেখুন'
+        : 'Direct Link Ad · ৩০ সেকেন্ড থাকুন',
+      type: isRewarded ? 'rewarded' : 'popup',
+      rewardPoints: 5,
+      durationSeconds: 30,
+      adTagUrl: DIRECT_AD_URLS[(i - 1) % DIRECT_AD_URLS.length],
+      active: true,
+    });
+  }
+  return list;
+}
+
+export async function adminSeedDailyTasks30(): Promise<void> {
+  const batch = writeBatch(db);
+  const path = 'tasks';
+  const defaultTasks = buildDefaultDailyTasks30();
+
+  try {
+    for (const task of defaultTasks) {
+      batch.set(doc(db, 'tasks', task.id), {
+        title: task.title,
+        subtitle: task.subtitle,
+        type: task.type,
+        rewardPoints: task.rewardPoints,
+        durationSeconds: task.durationSeconds,
+        adTagUrl: task.adTagUrl,
+        active: task.active,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });

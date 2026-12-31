@@ -490,13 +490,11 @@
       <div style="font-size:28px">📺</div>
       <div id="adTaskTitle" style="font-weight:700;margin-top:8px"></div>
       <div id="adUnitText" class="muted" style="margin-top:4px"></div>
-      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center">
-        <a id="adLinkBtn" href="https://uplcm.com/4/12599345" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display:inline-flex;text-decoration:none">বিজ্ঞাপন ওপেন করুন ↗</a>
-        <a id="adLinkBtn2" href="https://uplcm.com/4/12599377" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display:inline-flex;text-decoration:none">বিকল্প বিজ্ঞাপন ↗</a>
-      </div>
+      <div id="adLinksWrap" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div>
     </div>
-    <div id="adTimer" class="display gold tabular" style="font-size:38px;font-weight:800">15</div>
+    <div id="adTimer" class="display gold tabular" style="font-size:38px;font-weight:800">30</div>
     <p id="adStatus" class="muted" style="margin-top:6px"></p>
+    <p id="adWarning" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;background:#2b1f10;border:1px solid rgba(245,158,11,0.4);color:#fde68a;font-size:12px;line-height:1.5;text-align:left"></p>
     <div style="display:flex;gap:10px;margin-top:18px">
       <button class="btn btn-secondary" style="flex:1" onclick="closeAd()">বন্ধ করুন</button>
       <button class="btn" id="adClaimBtn" style="flex:1" disabled onclick="claimActiveAd()">পয়েন্ট নিন</button>
@@ -510,6 +508,12 @@
 const ADMIN_EMAIL = 'ionahed58@gmail.com';
 const DEFAULT_DIRECT_AD_URL = 'https://uplcm.com/4/12599345';
 const SECONDARY_DIRECT_AD_URL = 'https://uplcm.com/4/12599377';
+const DIRECT_AD_URLS = [
+  'https://uplcm.com/4/12599345',
+  'https://uplcm.com/4/12599377',
+  'https://uplcm.com/4/12599473',
+  'https://uplcm.com/4/12609345'
+];
 const STORAGE_KEY = 'videobd_standalone_state_v1';
 const CATEGORIES = ['সবগুলো', 'নাটক', 'কার্টুন', 'শিক্ষা', 'ভ্রমণ', 'সংগীত'];
 const THUMB_GRADIENTS = {
@@ -521,9 +525,29 @@ const THUMB_GRADIENTS = {
 };
 const THUMB_EMOJI = { 'নাটক':'🎬', 'কার্টুন':'🐻', 'শিক্ষা':'📚', 'ভ্রমণ':'🌿', 'সংগীত':'🎸' };
 
+function buildDailyTasks30() {
+  const list = [];
+  for (let i = 1; i <= 30; i++) {
+    const isRewarded = i % 2 === 1;
+    const url = DIRECT_AD_URLS[(i - 1) % DIRECT_AD_URLS.length];
+    list.push({
+      id: 'daily_task_' + String(i).padStart(2, '0'),
+      title: 'দৈনিক টাস্ক ' + i,
+      subtitle: isRewarded ? 'Rewarded Ad · ৩০ সেকেন্ড দেখুন' : 'Direct Link Ad · ৩০ সেকেন্ড থাকুন',
+      type: isRewarded ? 'rewarded' : 'popup',
+      rewardPoints: 5,
+      durationSeconds: 30,
+      adTagUrl: url,
+      active: true
+    });
+  }
+  return list;
+}
+
 function defaultState() {
   return {
     rewardPlanVersion: 2,
+    dailyTasksVersion: 4,
     currentUserId: null,
     settings: {
       appName: 'Video BD',
@@ -576,11 +600,7 @@ function defaultState() {
         rewardPoints: 5, views: 0, featured: false, active: true
       }
     ],
-    tasks: [
-      { id: 'task_1', title: 'ভিডিও বিজ্ঞাপন দেখুন', subtitle: 'Rewarded Video Ad', type: 'rewarded', rewardPoints: 25, durationSeconds: 15, adTagUrl: DEFAULT_DIRECT_AD_URL, active: true },
-      { id: 'task_2', title: 'স্পনসর পেজ ভিজিট', subtitle: 'Popup / Interstitial Ad', type: 'popup', rewardPoints: 15, durationSeconds: 10, adTagUrl: SECONDARY_DIRECT_AD_URL, active: true },
-      { id: 'task_3', title: 'বোনাস শর্ট অ্যাড', subtitle: 'Rewarded Spot', type: 'rewarded', rewardPoints: 10, durationSeconds: 5, adTagUrl: DEFAULT_DIRECT_AD_URL, active: true }
-    ],
+    tasks: buildDailyTasks30(),
     transactions: [],
     withdrawals: [],
     completions: []
@@ -623,6 +643,10 @@ function loadState() {
           ['vid_1', 'vid_2', 'vid_3', 'vid_4', 'vid_5'].includes(v.id) ? { ...v, rewardPoints: 5 } : v
         );
       }
+    }
+    if (merged.dailyTasksVersion !== 4) {
+      merged.dailyTasksVersion = 4;
+      merged.tasks = buildDailyTasks30();
     }
     if (Array.isArray(merged.tasks)) {
       merged.tasks = merged.tasks.map(t => t.adTagUrl ? t : { ...t, adTagUrl: DEFAULT_DIRECT_AD_URL });
@@ -1057,14 +1081,30 @@ function renderTasks(user) {
     </div>
 
     <div class="card" style="margin-top:18px">
-      <h2 style="font-size:16px;margin-bottom:6px">বিজ্ঞাপন ও বোনাস টাস্ক</h2>
+      ${(() => {
+        const total = activeTasks.length;
+        const doneCount = activeTasks.filter(t => hasCompletion(user.uid, 'task', t.id)).length;
+        const remPts = activeTasks.filter(t => !hasCompletion(user.uid, 'task', t.id)).reduce((s, t) => s + t.rewardPoints, 0);
+        const pct = total > 0 ? Math.min(100, Math.round((doneCount / total) * 100)) : 0;
+        return `
+          <div style="border-bottom:1px solid #23294a;padding-bottom:14px;margin-bottom:8px">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center">
+              <div>
+                <h2 style="font-size:16px">বিজ্ঞাপন ও দৈনিক টাস্ক (${total}টি)</h2>
+                <div class="muted tabular" style="margin-top:4px">রাত ১২টায় অটো রিসেট হতে বাকি: <strong id="midnightCountdown" style="color:#fff">${timeUntilMidnight()}</strong></div>
+              </div>
+              <span class="gold tabular" style="font-size:12px;font-weight:700">আজ সম্পন্ন: ${doneCount} / ${total} · বাকি +${remPts} পয়েন্ট</span>
+            </div>
+            <div class="progress-bg" style="margin-top:10px"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>`;
+      })()}
       ${activeTasks.map(t => {
         const done = hasCompletion(user.uid, 'task', t.id);
         return `
           <div class="list-row">
             <div>
               <div style="font-size:14px;font-weight:700">${esc(t.title)}</div>
-              <div class="muted tabular">${esc(t.subtitle)} · ${t.durationSeconds} সেকেন্ড · <span class="gold">+${t.rewardPoints} পয়েন্ট</span></div>
+              <div class="muted tabular">${esc(t.subtitle)} · ${Math.max(30, Number(t.durationSeconds) || 30)} সেকেন্ড · <span class="gold">+${t.rewardPoints} পয়েন্ট</span></div>
             </div>
             ${done
               ? '<span class="green" style="font-size:12px;font-weight:700">✓ আজ সম্পন্ন</span>'
@@ -1077,54 +1117,163 @@ function renderTasks(user) {
   `;
 }
 
+let lastSeenDayKey = todayKey();
+
+function timeUntilMidnight() {
+  const now = new Date();
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0);
+  const diff = Math.max(0, Math.floor((next.getTime() - now.getTime()) / 1000));
+  const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+  const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+  const s = String(diff % 60).padStart(2, '0');
+  return h + ':' + m + ':' + s;
+}
+
+setInterval(() => {
+  const nowKey = todayKey();
+  if (nowKey !== lastSeenDayKey) {
+    lastSeenDayKey = nowKey;
+    showToast('রাত ১২টা হয়েছে! নতুন দিনের ৩০টি টাস্ক অটো রিসেট হয়েছে।', 'ok');
+    if (currentUser()) render();
+    return;
+  }
+  const el = document.getElementById('midnightCountdown');
+  if (el) el.textContent = timeUntilMidnight();
+}, 1000);
+
+let adRequiredSeconds = 30;
+let adUnlocked = false;
+let adOpenedAt = null;
+let adLeftSite = false;
+let adWaitingInAd = false;
+
+function startAdCountdown() {
+  clearInterval(adTimer);
+  const btn = document.getElementById('adClaimBtn');
+  const tick = () => {
+    if (!activeAdTask || adUnlocked || !adWaitingInAd || adOpenedAt === null) return;
+    const elapsed = Math.floor((Date.now() - adOpenedAt) / 1000);
+    adSecondsLeft = Math.max(0, adRequiredSeconds - elapsed);
+    document.getElementById('adTimer').textContent = adSecondsLeft;
+    if (adSecondsLeft === 0 && !adLeftSite) {
+      clearInterval(adTimer);
+      adOpenedAt = null;
+      adWaitingInAd = false;
+      adUnlocked = true;
+      document.getElementById('adStatus').textContent = 'সময় সম্পন্ন হয়েছে! এখন পয়েন্ট সংগ্রহ করুন।';
+      document.getElementById('adWarning').style.display = 'none';
+      if (btn) btn.disabled = false;
+    } else {
+      document.getElementById('adStatus').textContent = 'বিজ্ঞাপন পেজে কমপক্ষে ' + adRequiredSeconds + ' সেকেন্ড থাকুন, তারপর ফিরে আসুন।';
+    }
+  };
+  tick();
+  adTimer = setInterval(tick, 1000);
+}
+
+function markAdOpened() {
+  if (!activeAdTask || adUnlocked) return;
+  adOpenedAt = Date.now();
+  adLeftSite = false;
+  adWaitingInAd = true;
+  adSecondsLeft = adRequiredSeconds;
+  document.getElementById('adTimer').textContent = adSecondsLeft;
+  document.getElementById('adStatus').textContent = 'বিজ্ঞাপন পেজে কমপক্ষে ' + adRequiredSeconds + ' সেকেন্ড থাকুন, তারপর ফিরে আসুন।';
+  document.getElementById('adWarning').style.display = 'none';
+  startAdCountdown();
+}
+
+function handleAdLeave() {
+  if (!activeAdTask || adUnlocked || adOpenedAt === null) return;
+  adLeftSite = true;
+}
+
+function handleAdReturn() {
+  if (!activeAdTask || adUnlocked || !adLeftSite || adOpenedAt === null) return;
+  adLeftSite = false;
+  const warnEl = document.getElementById('adWarning');
+  const btn = document.getElementById('adClaimBtn');
+
+  const elapsed = Math.floor((Date.now() - adOpenedAt) / 1000);
+  adOpenedAt = null;
+  adWaitingInAd = false;
+  clearInterval(adTimer);
+
+  if (elapsed >= adRequiredSeconds) {
+    adSecondsLeft = 0;
+    adUnlocked = true;
+    document.getElementById('adTimer').textContent = '0';
+    document.getElementById('adStatus').textContent = 'সময় সম্পন্ন হয়েছে! এখন পয়েন্ট সংগ্রহ করুন।';
+    if (warnEl) warnEl.style.display = 'none';
+    if (btn) btn.disabled = false;
+  } else {
+    adSecondsLeft = adRequiredSeconds;
+    adUnlocked = false;
+    document.getElementById('adTimer').textContent = adSecondsLeft;
+    document.getElementById('adStatus').textContent = 'টাইমার চালু করতে নিচের যেকোনো বিজ্ঞাপন লিংকে ক্লিক করুন।';
+    if (btn) btn.disabled = true;
+    if (warnEl) {
+      warnEl.textContent = adRequiredSeconds + ' সেকেন্ড পূর্ণ হওয়ার আগে বিজ্ঞাপন থেকে ফিরে এসেছেন (' + elapsed + ' সেকেন্ড ছিলেন)। টাস্ক সম্পন্ন হয়নি—আবার বিজ্ঞাপনে ক্লিক করুন।';
+      warnEl.style.display = 'block';
+    }
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) handleAdLeave();
+  else handleAdReturn();
+});
+window.addEventListener('blur', handleAdLeave);
+window.addEventListener('focus', handleAdReturn);
+
 function openAd(taskId) {
   const task = state.tasks.find(t => t.id === taskId);
   if (!task) return;
+  clearInterval(adTimer);
   activeAdTask = task;
-  adSecondsLeft = Math.max(3, Number(task.durationSeconds) || 10);
+  adRequiredSeconds = Math.max(30, Number(task.durationSeconds) || 30);
+  adSecondsLeft = adRequiredSeconds;
+  adUnlocked = false;
+  adOpenedAt = null;
+  adLeftSite = false;
+  adWaitingInAd = false;
   const slotId = task.type === 'rewarded' ? state.settings.rewardedAdSlotId : state.settings.interstitialAdSlotId;
   document.getElementById('adTitle').textContent = task.type === 'rewarded' ? 'Rewarded Video Ad' : 'Popup / Interstitial Ad';
   document.getElementById('adTaskTitle').textContent = task.title;
   document.getElementById('adUnitText').textContent = slotId ? (state.settings.adNetworkName || 'Ad Network') + ' · Unit: ' + slotId : (state.settings.adNetworkName || 'Ad Network') + ' বিজ্ঞাপন স্লট';
-  const adLink = document.getElementById('adLinkBtn');
-  const adLink2 = document.getElementById('adLinkBtn2');
   const rawUrl = (task.adTagUrl || DEFAULT_DIRECT_AD_URL).trim();
   const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : DEFAULT_DIRECT_AD_URL;
-  if (adLink) adLink.href = safeUrl;
-  if (adLink2) {
-    adLink2.href = SECONDARY_DIRECT_AD_URL;
-    adLink2.style.display = safeUrl === SECONDARY_DIRECT_AD_URL ? 'none' : 'inline-flex';
+  const linksWrap = document.getElementById('adLinksWrap');
+  if (linksWrap) {
+    const extras = DIRECT_AD_URLS.filter(u => u !== safeUrl);
+    linksWrap.innerHTML = [
+      `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="markAdOpened()" class="btn btn-sm" style="display:inline-flex;text-decoration:none">বিজ্ঞাপন ওপেন করুন ↗</a>`,
+      ...extras.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" onclick="markAdOpened()" class="btn btn-secondary btn-sm" style="display:inline-flex;text-decoration:none">বিজ্ঞাপন ${i + 2} ↗</a>`)
+    ].join('');
   }
   document.getElementById('adTimer').textContent = adSecondsLeft;
-  document.getElementById('adStatus').textContent = 'পয়েন্ট সংগ্রহ করতে আর ' + adSecondsLeft + ' সেকেন্ড অপেক্ষা করুন।';
+  document.getElementById('adStatus').textContent = 'টাইমার চালু করতে নিচের যেকোনো বিজ্ঞাপন লিংকে ক্লিক করুন।';
+  const warnEl = document.getElementById('adWarning');
+  if (warnEl) { warnEl.textContent = ''; warnEl.style.display = 'none'; }
   const btn = document.getElementById('adClaimBtn');
   btn.disabled = true;
   btn.textContent = '+' + task.rewardPoints + ' পয়েন্ট নিন';
   document.getElementById('adModal').classList.add('open');
-
-  clearInterval(adTimer);
-  adTimer = setInterval(() => {
-    adSecondsLeft = Math.max(0, adSecondsLeft - 1);
-    document.getElementById('adTimer').textContent = adSecondsLeft;
-    if (adSecondsLeft === 0) {
-      clearInterval(adTimer);
-      document.getElementById('adStatus').textContent = 'সময় সম্পন্ন হয়েছে! এখন পয়েন্ট সংগ্রহ করুন।';
-      btn.disabled = false;
-    } else {
-      document.getElementById('adStatus').textContent = 'পয়েন্ট সংগ্রহ করতে আর ' + adSecondsLeft + ' সেকেন্ড অপেক্ষা করুন।';
-    }
-  }, 1000);
 }
 
 function closeAd() {
   clearInterval(adTimer);
   activeAdTask = null;
+  adUnlocked = false;
+  adOpenedAt = null;
+  adLeftSite = false;
+  adWaitingInAd = false;
   document.getElementById('adModal').classList.remove('open');
 }
 
 function claimActiveAd() {
   const user = currentUser();
-  if (!user || !activeAdTask || adSecondsLeft > 0) return;
+  if (!user || !activeAdTask || !adUnlocked || adSecondsLeft > 0) return;
   const task = activeAdTask;
   user.points += task.rewardPoints;
   user.tasksCompleted += 1;
@@ -1377,7 +1526,7 @@ function renderAdmin(user) {
           </div>`).join('')}
       </div>`;
   } else if (adminTab === 'tasks') {
-    const et = state.tasks.find(x => x.id === editingTaskId) || { title:'', subtitle:'', type:'rewarded', rewardPoints:15, durationSeconds:15, adTagUrl:DEFAULT_DIRECT_AD_URL, active:true };
+    const et = state.tasks.find(x => x.id === editingTaskId) || { title:'', subtitle:'', type:'rewarded', rewardPoints:5, durationSeconds:30, adTagUrl:DEFAULT_DIRECT_AD_URL, active:true };
     body = `
       <form class="card" onsubmit="saveAdminTask(event)" style="display:flex;flex-direction:column;gap:12px">
         <h3 style="font-size:16px">${editingTaskId ? 'টাস্ক সম্পাদনা' : 'নতুন টাস্ক যুক্ত করুন'}</h3>

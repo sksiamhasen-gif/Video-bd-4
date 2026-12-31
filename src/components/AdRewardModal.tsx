@@ -1,7 +1,7 @@
-import {Coins, ExternalLink, Tv, X} from 'lucide-react';
-import {useEffect, useState} from 'react';
+import {AlertTriangle, Coins, ExternalLink, Tv, X} from 'lucide-react';
+import {useEffect, useRef, useState} from 'react';
 import {formatSafeHttpUrl} from '../lib/media';
-import {AppSettings, DEFAULT_DIRECT_AD_URL, SECONDARY_DIRECT_AD_URL, TaskItem} from '../types/app';
+import {AppSettings, DEFAULT_DIRECT_AD_URL, DIRECT_AD_URLS, TaskItem} from '../types/app';
 
 interface AdRewardModalProps {
   task: TaskItem | null;
@@ -16,21 +16,97 @@ export function AdRewardModal({
   onClose,
   onComplete,
 }: AdRewardModalProps) {
-  const [secondsLeft, setSecondsLeft] = useState(0);
+  const requiredSeconds = task ? Math.max(30, task.durationSeconds || 30) : 30;
+  const [secondsLeft, setSecondsLeft] = useState(requiredSeconds);
+  const [unlocked, setUnlocked] = useState(false);
+  const [warning, setWarning] = useState('');
+  const [waitingInAd, setWaitingInAd] = useState(false);
   const [claiming, setClaiming] = useState(false);
 
+  const adOpenedAtRef = useRef<number | null>(null);
+  const leftSiteRef = useRef(false);
+
+  // Reset state whenever a task opens or closes
   useEffect(() => {
+    adOpenedAtRef.current = null;
+    leftSiteRef.current = false;
+    setWaitingInAd(false);
+    setWarning('');
+    setUnlocked(false);
     if (!task) return;
-    setSecondsLeft(Math.max(3, task.durationSeconds || 10));
+    setSecondsLeft(Math.max(30, task.durationSeconds || 30));
   }, [task]);
 
+  // Countdown runs ONLY after the user clicks an ad link (waitingInAd === true)
   useEffect(() => {
-    if (!task || secondsLeft <= 0) return;
-    const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => Math.max(0, prev - 1));
-    }, 1000);
+    if (!task || unlocked || !waitingInAd) return;
+    const tick = () => {
+      if (!adOpenedAtRef.current) return;
+      const elapsed = Math.floor((Date.now() - adOpenedAtRef.current) / 1000);
+      const remaining = Math.max(0, requiredSeconds - elapsed);
+      setSecondsLeft(remaining);
+      if (remaining === 0 && !leftSiteRef.current) {
+        setWaitingInAd(false);
+        setUnlocked(true);
+        setWarning('');
+        adOpenedAtRef.current = null;
+      }
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
-  }, [task, secondsLeft]);
+  }, [task, unlocked, waitingInAd, requiredSeconds]);
+
+  // Detect leaving the website and returning from an opened ad link
+  useEffect(() => {
+    if (!task || unlocked) return;
+
+    const handleLeave = () => {
+      if (adOpenedAtRef.current === null) return;
+      if (!leftSiteRef.current) {
+        leftSiteRef.current = true;
+      }
+    };
+
+    const handleReturn = () => {
+      if (!leftSiteRef.current || adOpenedAtRef.current === null) return;
+      leftSiteRef.current = false;
+
+      const elapsed = Math.floor((Date.now() - adOpenedAtRef.current) / 1000);
+      adOpenedAtRef.current = null;
+      setWaitingInAd(false);
+
+      if (elapsed >= requiredSeconds) {
+        setSecondsLeft(0);
+        setUnlocked(true);
+        setWarning('');
+      } else {
+        setSecondsLeft(requiredSeconds);
+        setUnlocked(false);
+        setWarning(
+          `${requiredSeconds} সেকেন্ড পূর্ণ হওয়ার আগে বিজ্ঞাপন থেকে ফিরে এসেছেন (${elapsed} সেকেন্ড ছিলেন)। টাস্ক সম্পন্ন হয়নি—আবার বিজ্ঞাপনে ক্লিক করুন।`,
+        );
+      }
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        handleLeave();
+      } else {
+        handleReturn();
+      }
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('blur', handleLeave);
+    window.addEventListener('focus', handleReturn);
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('blur', handleLeave);
+      window.removeEventListener('focus', handleReturn);
+    };
+  }, [task, unlocked, requiredSeconds]);
 
   if (!task) return null;
 
@@ -39,9 +115,19 @@ export function AdRewardModal({
       ? settings.rewardedAdSlotId
       : settings.interstitialAdSlotId;
   const safeAdUrl = formatSafeHttpUrl(task.adTagUrl || DEFAULT_DIRECT_AD_URL);
+  const extraAdUrls = DIRECT_AD_URLS.filter((url) => url !== safeAdUrl);
+
+  const handleAdLinkClick = () => {
+    if (unlocked) return;
+    adOpenedAtRef.current = Date.now();
+    leftSiteRef.current = false;
+    setSecondsLeft(requiredSeconds);
+    setWaitingInAd(true);
+    setWarning('');
+  };
 
   const handleClaim = async () => {
-    if (claiming || secondsLeft > 0) return;
+    if (claiming || !unlocked || secondsLeft > 0) return;
     setClaiming(true);
     try {
       await onComplete(task);
@@ -89,22 +175,25 @@ export function AdRewardModal({
                 href={safeAdUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={handleAdLinkClick}
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#4c3f99] bg-[#221c4d] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#2f2769]"
               >
                 বিজ্ঞাপন ওপেন করুন
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
-              {safeAdUrl !== SECONDARY_DIRECT_AD_URL && (
+              {extraAdUrls.map((url, idx) => (
                 <a
-                  href={SECONDARY_DIRECT_AD_URL}
+                  key={url}
+                  href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#3a4273] bg-[#171c3a] px-4 py-2 text-xs font-semibold text-[#e2e8ff] transition hover:bg-[#222952]"
+                  onClick={handleAdLinkClick}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#3a4273] bg-[#171c3a] px-3 py-2 text-xs font-semibold text-[#e2e8ff] transition hover:bg-[#222952]"
                 >
-                  বিকল্প বিজ্ঞাপন
+                  বিজ্ঞাপন {idx + 2}
                   <ExternalLink className="h-3.5 w-3.5" />
                 </a>
-              )}
+              ))}
             </div>
           )}
         </div>
@@ -113,10 +202,19 @@ export function AdRewardModal({
           {secondsLeft}
         </div>
         <p className="mt-1 text-xs leading-relaxed text-[#9ca6c8]">
-          {secondsLeft > 0
-            ? `পয়েন্ট সংগ্রহ করতে আর ${secondsLeft} সেকেন্ড অপেক্ষা করুন।`
-            : `সময় সম্পন্ন হয়েছে! +${task.rewardPoints} পয়েন্ট সংগ্রহ করুন।`}
+          {unlocked
+            ? `সময় সম্পন্ন হয়েছে! +${task.rewardPoints} পয়েন্ট সংগ্রহ করুন।`
+            : waitingInAd
+              ? `বিজ্ঞাপন পেজে কমপক্ষে ${requiredSeconds} সেকেন্ড থাকুন, তারপর ফিরে আসুন।`
+              : `টাইমার চালু করতে উপরের যেকোনো বিজ্ঞাপন লিংকে ক্লিক করুন।`}
         </p>
+
+        {warning && (
+          <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-500/40 bg-[#2b1f10] px-3 py-2.5 text-left text-xs leading-relaxed text-amber-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+            <span>{warning}</span>
+          </div>
+        )}
 
         <div className="mt-5 flex gap-2.5">
           <button
@@ -128,7 +226,7 @@ export function AdRewardModal({
           </button>
           <button
             type="button"
-            disabled={secondsLeft > 0 || claiming}
+            disabled={!unlocked || secondsLeft > 0 || claiming}
             onClick={handleClaim}
             className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#7c3aed] to-[#9333ea] px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-95 disabled:opacity-50"
           >

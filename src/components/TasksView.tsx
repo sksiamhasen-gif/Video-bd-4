@@ -1,12 +1,14 @@
 import {
   CalendarCheck2,
   CheckCircle2,
+  Clock,
   Copy,
   Globe,
   PlayCircle,
   Users,
 } from 'lucide-react';
-import {getTodayDateKey} from '../lib/media';
+import {useEffect, useState} from 'react';
+import {getTimeUntilMidnight, getTodayDateKey} from '../lib/media';
 import {AppSettings, TaskItem, UserProfile} from '../types/app';
 
 interface TasksViewProps {
@@ -31,6 +33,14 @@ export function TasksView({
   onCopyReferral,
 }: TasksViewProps) {
   const checkedInToday = profile.lastCheckInDate === getTodayDateKey();
+  const [resetIn, setResetIn] = useState(() => getTimeUntilMidnight());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setResetIn(getTimeUntilMidnight());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -115,7 +125,45 @@ export function TasksView({
       </div>
 
       <section className="rounded-2xl border border-[#282f55] bg-[#13172e] p-5">
-        <h2 className="mb-3 text-base font-bold text-white">বিজ্ঞাপন ও বোনাস টাস্ক</h2>
+        {(() => {
+          const total = tasks.length;
+          const completedCount = tasks.filter((t) =>
+            completedTaskIdsToday.has(t.id),
+          ).length;
+          const remainingPoints = tasks
+            .filter((t) => !completedTaskIdsToday.has(t.id))
+            .reduce((sum, t) => sum + t.rewardPoints, 0);
+          const pct = total > 0 ? Math.min(100, Math.round((completedCount / total) * 100)) : 0;
+
+          return (
+            <div className="mb-4 space-y-2.5 border-b border-[#23294a] pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-white">
+                    বিজ্ঞাপন ও দৈনিক টাস্ক ({total}টি)
+                  </h2>
+                  <p className="mt-0.5 inline-flex items-center gap-1 text-xs text-[#9ca6c8] tabular-nums">
+                    <Clock className="h-3.5 w-3.5 text-[#a78bfa]" />
+                    রাত ১২টায় অটো রিসেট হতে বাকি: <strong className="text-white">{resetIn}</strong>
+                  </p>
+                </div>
+                {total > 0 && (
+                  <span className="font-display text-xs font-semibold text-[#facc15] tabular-nums">
+                    আজ সম্পন্ন: {completedCount} / {total} · বাকি +{remainingPoints} পয়েন্ট
+                  </span>
+                )}
+              </div>
+              {total > 0 && (
+                <div className="h-2 overflow-hidden rounded-full bg-[#0b0e20]">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#7c3aed] to-[#facc15] transition-all duration-300"
+                    style={{width: `${pct}%`}}
+                  />
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {tasks.length === 0 ? (
           <p className="py-6 text-center text-sm text-[#9ca6c8]">
@@ -139,7 +187,7 @@ export function TasksView({
                     <div>
                       <h3 className="text-sm font-bold text-white">{task.title}</h3>
                       <p className="mt-0.5 text-xs text-[#9ca6c8] tabular-nums">
-                        {task.subtitle} · {task.durationSeconds} সেকেন্ড ·{' '}
+                        {task.subtitle} · {Math.max(30, task.durationSeconds || 30)} সেকেন্ড ·{' '}
                         <span className="font-semibold text-[#facc15]">
                           +{task.rewardPoints} পয়েন্ট
                         </span>

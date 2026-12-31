@@ -53,6 +53,7 @@ interface AdminViewProps {
   loading: boolean;
   onRefresh: () => Promise<void>;
   onSeedStarter: () => Promise<void>;
+  onSeedDailyTasks: () => Promise<void>;
   onSaveVideo: (input: VideoInput) => Promise<void>;
   onDeleteVideo: (id: string) => Promise<void>;
   onSaveTask: (input: TaskInput) => Promise<void>;
@@ -91,8 +92,8 @@ const EMPTY_TASK: TaskInput = {
   title: '',
   subtitle: '',
   type: 'rewarded',
-  rewardPoints: 15,
-  durationSeconds: 15,
+  rewardPoints: 5,
+  durationSeconds: 30,
   adTagUrl: DEFAULT_DIRECT_AD_URL,
   active: true,
 };
@@ -106,6 +107,7 @@ export function AdminView({
   loading,
   onRefresh,
   onSeedStarter,
+  onSeedDailyTasks,
   onSaveVideo,
   onDeleteVideo,
   onSaveTask,
@@ -667,9 +669,20 @@ export function AdminView({
                 onSubmit={handleTaskSubmit}
                 className="space-y-3 rounded-2xl border border-[#282f55] bg-[#13172e] p-5"
               >
-                <h2 className="text-base font-bold text-white">
-                  {taskForm.id ? 'টাস্ক সম্পাদনা' : 'নতুন টাস্ক যুক্ত করুন'}
-                </h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-bold text-white">
+                    {taskForm.id ? 'টাস্ক সম্পাদনা' : 'নতুন টাস্ক যুক্ত করুন'}
+                  </h2>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => runAction(onSeedDailyTasks)}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#4c3f99] bg-[#221c4d] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#2f2769] disabled:opacity-60"
+                  >
+                    <Database className="h-3.5 w-3.5" />
+                    ৩০টি দৈনিক টাস্ক যুক্ত করুন
+                  </button>
+                </div>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <input
                     required

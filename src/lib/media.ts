@@ -24,6 +24,24 @@ export function getTodayDateKey(): string {
   return `${y}-${m}-${d}`;
 }
 
+export function getTimeUntilMidnight(): string {
+  const now = new Date();
+  const nextMidnight = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+    0,
+    0,
+    0,
+    0,
+  );
+  const diffSec = Math.max(0, Math.floor((nextMidnight.getTime() - now.getTime()) / 1000));
+  const h = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+  const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+  const s = String(diffSec % 60).padStart(2, '0');
+  return `${h}:${m}:${s}`;
+}
+
 export function extractYouTubeId(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;

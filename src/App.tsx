@@ -35,8 +35,10 @@ import {
   adminResolveWithdrawal,
   adminSaveTask,
   adminSaveVideo,
+  adminSeedDailyTasks30,
   adminSeedStarterCatalog,
   adminToggleUserStatus,
+  buildDefaultDailyTasks30,
   checkIsAdmin,
   claimTaskReward,
   claimVideoReward,
@@ -198,7 +200,30 @@ function VideoBdApp() {
     }
   }, [page, isAdmin, loadAdminWorkspace]);
 
-  const todayKey = getTodayDateKey();
+  const [todayKey, setTodayKey] = useState(() => getTodayDateKey());
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      const nowKey = getTodayDateKey();
+      setTodayKey((prev) => {
+        if (prev !== nowKey) {
+          showToast('রাত ১২টা হয়েছে! নতুন দিনের ৩০টি টাস্ক অটো রিসেট হয়েছে।', 'info');
+          return nowKey;
+        }
+        return prev;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [showToast]);
+
+  const dailyTasks = useMemo(() => {
+    const default30 = buildDefaultDailyTasks30();
+    if (tasks.length >= 30) return tasks;
+    const existingIds = new Set(tasks.map((t) => t.id));
+    const missing = default30.filter((t) => !existingIds.has(t.id));
+    return [...tasks, ...missing].slice(0, 30);
+  }, [tasks]);
+
   const completedTaskIdsToday = useMemo(
     () =>
       new Set(
@@ -497,7 +522,7 @@ function VideoBdApp() {
           <TasksView
             profile={profile}
             settings={settings}
-            tasks={tasks}
+            tasks={dailyTasks}
             completedTaskIdsToday={completedTaskIdsToday}
             onStartTask={(t) => setActiveTask(t)}
             onDailyCheckIn={handleDailyCheckIn}
@@ -549,6 +574,11 @@ function VideoBdApp() {
             onSeedStarter={async () => {
               await adminSeedStarterCatalog();
               showToast('নমুনা ভিডিও, টাস্ক ও সেটিংস যুক্ত হয়েছে।', 'success');
+              await loadAdminWorkspace();
+            }}
+            onSeedDailyTasks={async () => {
+              await adminSeedDailyTasks30();
+              showToast('৩০টি দৈনিক টাস্ক সফলভাবে যুক্ত হয়েছে।', 'success');
               await loadAdminWorkspace();
             }}
             onSaveVideo={async (input: VideoInput) => {
