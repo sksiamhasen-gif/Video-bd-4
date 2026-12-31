@@ -6,8 +6,6 @@ export const SECONDARY_DIRECT_AD_URL = 'https://uplcm.com/4/12599377';
 export const DIRECT_AD_URLS = [
   'https://uplcm.com/4/12599345',
   'https://uplcm.com/4/12599377',
-  'https://uplcm.com/4/12599473',
-  'https://uplcm.com/4/12609345',
 ] as const;
 
 export const VALIDATION_LIMITS = {

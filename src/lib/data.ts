@@ -800,7 +800,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       type: 'rewarded',
       rewardPoints: 10,
       durationSeconds: 30,
-      adTagUrl: DIRECT_AD_URLS[2],
+      adTagUrl: DIRECT_AD_URLS[0],
       active: true,
     },
     {
@@ -810,7 +810,7 @@ export async function adminSeedStarterCatalog(): Promise<void> {
       type: 'popup',
       rewardPoints: 15,
       durationSeconds: 30,
-      adTagUrl: DIRECT_AD_URLS[3],
+      adTagUrl: DIRECT_AD_URLS[1],
       active: true,
     },
   ];
@@ -863,9 +863,7 @@ export function buildDefaultDailyTasks30(): TaskItem[] {
     list.push({
       id: `daily_task_${padded}`,
       title: `দৈনিক টাস্ক ${i}`,
-      subtitle: isRewarded
-        ? 'Rewarded Ad · ৩০ সেকেন্ড দেখুন'
-        : 'Direct Link Ad · ৩০ সেকেন্ড থাকুন',
+      subtitle: 'OnClick / Popunder Ad · ৩০ সেকেন্ড দেখুন',
       type: isRewarded ? 'rewarded' : 'popup',
       rewardPoints: 5,
       durationSeconds: 30,

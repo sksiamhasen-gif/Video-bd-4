@@ -14,7 +14,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {AdRewardModal} from './components/AdRewardModal';
+import {AdRewardModal, clearSavedAdSession, readSavedAdSession} from './components/AdRewardModal';
 import {AdminView} from './components/AdminView';
 import {AuthView} from './components/AuthView';
 import {ErrorBoundary} from './components/ErrorBoundary';
@@ -243,6 +243,22 @@ function VideoBdApp() {
     [completions, todayKey],
   );
 
+  // Restore active ad modal if a mobile browser reloaded the tab while viewing the ad
+  useEffect(() => {
+    if (!profile || activeTask) return;
+    const saved = readSavedAdSession();
+    if (!saved) return;
+    if (completedTaskIdsToday.has(saved.taskId)) {
+      clearSavedAdSession();
+      return;
+    }
+    const found = dailyTasks.find((t) => t.id === saved.taskId);
+    if (found) {
+      setPage('tasks');
+      setActiveTask(found);
+    }
+  }, [profile, activeTask, dailyTasks, completedTaskIdsToday]);
+
   const handleSignIn = async () => {
     setAuthError('');
     setSigningIn(true);
@@ -315,14 +331,23 @@ function VideoBdApp() {
     }
   };
 
-  const handleCompleteTask = async (task: TaskItem) => {
-    if (!profile || !fbUser) return;
+  const handleCompleteTask = async (task: TaskItem): Promise<boolean> => {
+    if (!profile || !fbUser) return false;
     try {
       await claimTaskReward(profile, task);
       showToast(`অভিনন্দন! +${task.rewardPoints} পয়েন্ট যোগ হয়েছে।`, 'success');
       await loadUserWorkspace(fbUser);
-    } catch {
-      showToast('টাস্ক রিওয়ার্ড যোগ করা যায়নি।', 'error');
+      return true;
+    } catch (err) {
+      console.error('Task claim failed:', err);
+      const msg = err instanceof Error ? err.message : '';
+      showToast(
+        msg.toLowerCase().includes('already')
+          ? 'এই টাস্কটি আজ ইতিমধ্যেই সম্পন্ন হয়েছে।'
+          : 'টাস্ক রিওয়ার্ড যোগ করা যায়নি। আবার চেষ্টা করুন।',
+        'error',
+      );
+      return false;
     }
   };
 

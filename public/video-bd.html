@@ -14,6 +14,8 @@
 <script>(function(s){s.dataset.zone='12599367',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <script>(function(s){s.dataset.zone='12599374',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <script>(function(s){s.dataset.zone='12599409',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script src="https://5gvci.com/act/files/tag.min.js?z=12610103" data-cfasync="false" async></script>
+<script>(function(s){s.dataset.zone='12610164',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <style>
   :root {
     --bg: #090c1a;
@@ -510,10 +512,9 @@ const DEFAULT_DIRECT_AD_URL = 'https://uplcm.com/4/12599345';
 const SECONDARY_DIRECT_AD_URL = 'https://uplcm.com/4/12599377';
 const DIRECT_AD_URLS = [
   'https://uplcm.com/4/12599345',
-  'https://uplcm.com/4/12599377',
-  'https://uplcm.com/4/12599473',
-  'https://uplcm.com/4/12609345'
+  'https://uplcm.com/4/12599377'
 ];
+const REMOVED_AD_URLS = ['https://uplcm.com/4/12599473', 'https://uplcm.com/4/12609345'];
 const STORAGE_KEY = 'videobd_standalone_state_v1';
 const CATEGORIES = ['সবগুলো', 'নাটক', 'কার্টুন', 'শিক্ষা', 'ভ্রমণ', 'সংগীত'];
 const THUMB_GRADIENTS = {
@@ -533,7 +534,7 @@ function buildDailyTasks30() {
     list.push({
       id: 'daily_task_' + String(i).padStart(2, '0'),
       title: 'দৈনিক টাস্ক ' + i,
-      subtitle: isRewarded ? 'Rewarded Ad · ৩০ সেকেন্ড দেখুন' : 'Direct Link Ad · ৩০ সেকেন্ড থাকুন',
+      subtitle: 'OnClick / Popunder Ad · ৩০ সেকেন্ড দেখুন',
       type: isRewarded ? 'rewarded' : 'popup',
       rewardPoints: 5,
       durationSeconds: 30,
@@ -547,7 +548,7 @@ function buildDailyTasks30() {
 function defaultState() {
   return {
     rewardPlanVersion: 2,
-    dailyTasksVersion: 4,
+    dailyTasksVersion: 6,
     currentUserId: null,
     settings: {
       appName: 'Video BD',
@@ -644,12 +645,16 @@ function loadState() {
         );
       }
     }
-    if (merged.dailyTasksVersion !== 4) {
-      merged.dailyTasksVersion = 4;
+    if (merged.dailyTasksVersion !== 6) {
+      merged.dailyTasksVersion = 6;
       merged.tasks = buildDailyTasks30();
     }
     if (Array.isArray(merged.tasks)) {
-      merged.tasks = merged.tasks.map(t => t.adTagUrl ? t : { ...t, adTagUrl: DEFAULT_DIRECT_AD_URL });
+      merged.tasks = merged.tasks.map(t =>
+        (!t.adTagUrl || REMOVED_AD_URLS.includes(t.adTagUrl))
+          ? { ...t, adTagUrl: DEFAULT_DIRECT_AD_URL }
+          : t
+      );
     }
     return merged;
   } catch {
@@ -1141,132 +1146,226 @@ setInterval(() => {
   if (el) el.textContent = timeUntilMidnight();
 }, 1000);
 
+const AD_SESSION_KEY = 'videobd_standalone_ad_session_v1';
 let adRequiredSeconds = 30;
+let adAccumulatedSeconds = 0;
 let adUnlocked = false;
 let adOpenedAt = null;
 let adLeftSite = false;
 let adWaitingInAd = false;
+let adBlurredAt = null;
+
+function saveAdSession(taskId, openedAt, accumulatedSeconds, reqSec) {
+  try {
+    localStorage.setItem(AD_SESSION_KEY, JSON.stringify({ taskId, openedAt, accumulatedSeconds, requiredSeconds: reqSec }));
+  } catch {}
+}
+
+function readAdSession() {
+  try {
+    const raw = localStorage.getItem(AD_SESSION_KEY);
+    if (!raw) return null;
+    const p = JSON.parse(raw);
+    if (!p || typeof p.taskId !== 'string') return null;
+    return {
+      taskId: p.taskId,
+      openedAt: (typeof p.openedAt === 'number' && isFinite(p.openedAt)) ? p.openedAt : null,
+      accumulatedSeconds: (typeof p.accumulatedSeconds === 'number' && isFinite(p.accumulatedSeconds)) ? Math.max(0, Math.floor(p.accumulatedSeconds)) : 0,
+      requiredSeconds: Math.max(30, Number(p.requiredSeconds) || 30)
+    };
+  } catch {
+    return null;
+  }
+}
+
+function clearAdSession() {
+  try { localStorage.removeItem(AD_SESSION_KEY); } catch {}
+}
+
+function setAdUnlockedUI(taskPoints) {
+  const timerEl = document.getElementById('adTimer');
+  const statusEl = document.getElementById('adStatus');
+  const warnEl = document.getElementById('adWarning');
+  const btn = document.getElementById('adClaimBtn');
+  if (timerEl) { timerEl.textContent = '✓ 0'; timerEl.style.color = '#34d399'; }
+  if (statusEl) statusEl.textContent = '৩০ সেকেন্ড সম্পন্ন হয়েছে! নিচের বাটনে চাপ দিয়ে +' + taskPoints + ' পয়েন্ট নিন।';
+  if (warnEl) warnEl.style.display = 'none';
+  if (btn) { btn.disabled = false; btn.style.background = '#059669'; }
+}
+
+function resetAdWaitingUI(msg) {
+  const timerEl = document.getElementById('adTimer');
+  const statusEl = document.getElementById('adStatus');
+  const btn = document.getElementById('adClaimBtn');
+  if (timerEl) { timerEl.textContent = adSecondsLeft; timerEl.style.color = ''; }
+  if (statusEl) statusEl.textContent = msg || 'টাইমার চালু করতে নিচের যেকোনো বিজ্ঞাপন লিংকে ক্লিক করুন।';
+  if (btn) { btn.disabled = true; btn.style.background = ''; }
+}
 
 function startAdCountdown() {
   clearInterval(adTimer);
-  const btn = document.getElementById('adClaimBtn');
   const tick = () => {
     if (!activeAdTask || adUnlocked || !adWaitingInAd || adOpenedAt === null) return;
-    const elapsed = Math.floor((Date.now() - adOpenedAt) / 1000);
-    adSecondsLeft = Math.max(0, adRequiredSeconds - elapsed);
-    document.getElementById('adTimer').textContent = adSecondsLeft;
-    if (adSecondsLeft === 0 && !adLeftSite) {
+    const sessionElapsed = Math.max(0, Math.floor((Date.now() - adOpenedAt) / 1000));
+    const totalElapsed = adAccumulatedSeconds + sessionElapsed;
+    adSecondsLeft = Math.max(0, adRequiredSeconds - totalElapsed);
+    const timerEl = document.getElementById('adTimer');
+    if (timerEl) timerEl.textContent = adSecondsLeft;
+    if (adSecondsLeft === 0 && !document.hidden) {
       clearInterval(adTimer);
       adOpenedAt = null;
+      adAccumulatedSeconds = adRequiredSeconds;
+      adLeftSite = false;
+      adBlurredAt = null;
       adWaitingInAd = false;
       adUnlocked = true;
-      document.getElementById('adStatus').textContent = 'সময় সম্পন্ন হয়েছে! এখন পয়েন্ট সংগ্রহ করুন।';
-      document.getElementById('adWarning').style.display = 'none';
-      if (btn) btn.disabled = false;
+      clearAdSession();
+      setAdUnlockedUI(activeAdTask.rewardPoints);
     } else {
-      document.getElementById('adStatus').textContent = 'বিজ্ঞাপন পেজে কমপক্ষে ' + adRequiredSeconds + ' সেকেন্ড থাকুন, তারপর ফিরে আসুন।';
+      const statusEl = document.getElementById('adStatus');
+      if (statusEl) statusEl.textContent = 'বিজ্ঞাপন পেজে বাকি ' + adSecondsLeft + ' সেকেন্ড থাকুন, তারপর ফিরে আসুন।';
     }
   };
   tick();
-  adTimer = setInterval(tick, 1000);
+  adTimer = setInterval(tick, 500);
 }
 
 function markAdOpened() {
   if (!activeAdTask || adUnlocked) return;
   adOpenedAt = Date.now();
   adLeftSite = false;
+  adBlurredAt = null;
   adWaitingInAd = true;
-  adSecondsLeft = adRequiredSeconds;
-  document.getElementById('adTimer').textContent = adSecondsLeft;
-  document.getElementById('adStatus').textContent = 'বিজ্ঞাপন পেজে কমপক্ষে ' + adRequiredSeconds + ' সেকেন্ড থাকুন, তারপর ফিরে আসুন।';
+  adSecondsLeft = Math.max(0, adRequiredSeconds - adAccumulatedSeconds);
+  saveAdSession(activeAdTask.id, adOpenedAt, adAccumulatedSeconds, adRequiredSeconds);
+  const timerEl = document.getElementById('adTimer');
+  if (timerEl) { timerEl.textContent = adSecondsLeft; timerEl.style.color = ''; }
+  document.getElementById('adStatus').textContent = 'বিজ্ঞাপন পেজে বাকি ' + adSecondsLeft + ' সেকেন্ড থাকুন, তারপর ফিরে আসুন।';
   document.getElementById('adWarning').style.display = 'none';
   startAdCountdown();
 }
 
-function handleAdLeave() {
+function evaluateAdReturn() {
   if (!activeAdTask || adUnlocked || adOpenedAt === null) return;
-  adLeftSite = true;
-}
-
-function handleAdReturn() {
-  if (!activeAdTask || adUnlocked || !adLeftSite || adOpenedAt === null) return;
-  adLeftSite = false;
-  const warnEl = document.getElementById('adWarning');
-  const btn = document.getElementById('adClaimBtn');
-
-  const elapsed = Math.floor((Date.now() - adOpenedAt) / 1000);
+  const sessionElapsed = Math.max(0, Math.floor((Date.now() - adOpenedAt) / 1000));
+  const totalElapsed = Math.min(adRequiredSeconds, adAccumulatedSeconds + sessionElapsed);
+  const remaining = Math.max(0, adRequiredSeconds - totalElapsed);
   adOpenedAt = null;
+  adAccumulatedSeconds = totalElapsed;
+  adLeftSite = false;
+  adBlurredAt = null;
   adWaitingInAd = false;
   clearInterval(adTimer);
+  const warnEl = document.getElementById('adWarning');
 
-  if (elapsed >= adRequiredSeconds) {
+  if (remaining === 0) {
+    clearAdSession();
     adSecondsLeft = 0;
     adUnlocked = true;
-    document.getElementById('adTimer').textContent = '0';
-    document.getElementById('adStatus').textContent = 'সময় সম্পন্ন হয়েছে! এখন পয়েন্ট সংগ্রহ করুন।';
-    if (warnEl) warnEl.style.display = 'none';
-    if (btn) btn.disabled = false;
+    setAdUnlockedUI(activeAdTask.rewardPoints);
   } else {
-    adSecondsLeft = adRequiredSeconds;
+    saveAdSession(activeAdTask.id, null, totalElapsed, adRequiredSeconds);
+    adSecondsLeft = remaining;
     adUnlocked = false;
-    document.getElementById('adTimer').textContent = adSecondsLeft;
-    document.getElementById('adStatus').textContent = 'টাইমার চালু করতে নিচের যেকোনো বিজ্ঞাপন লিংকে ক্লিক করুন।';
-    if (btn) btn.disabled = true;
+    resetAdWaitingUI();
     if (warnEl) {
-      warnEl.textContent = adRequiredSeconds + ' সেকেন্ড পূর্ণ হওয়ার আগে বিজ্ঞাপন থেকে ফিরে এসেছেন (' + elapsed + ' সেকেন্ড ছিলেন)। টাস্ক সম্পন্ন হয়নি—আবার বিজ্ঞাপনে ক্লিক করুন।';
+      warnEl.textContent = 'আপনি মোট ' + totalElapsed + ' সেকেন্ড বিজ্ঞাপন দেখেছেন। বাকি ' + remaining + ' সেকেন্ড পূর্ণ করতে আবার বিজ্ঞাপনে ক্লিক করুন।';
       warnEl.style.display = 'block';
     }
   }
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) handleAdLeave();
-  else handleAdReturn();
+  if (document.hidden) {
+    if (activeAdTask && !adUnlocked && adOpenedAt !== null) adLeftSite = true;
+  } else if (activeAdTask && !adUnlocked && adLeftSite && adOpenedAt !== null) {
+    evaluateAdReturn();
+  }
 });
-window.addEventListener('blur', handleAdLeave);
-window.addEventListener('focus', handleAdReturn);
+window.addEventListener('blur', () => {
+  if (activeAdTask && !adUnlocked && adOpenedAt !== null) adBlurredAt = Date.now();
+});
+window.addEventListener('focus', () => {
+  if (!activeAdTask || adUnlocked || adOpenedAt === null) return;
+  if (adLeftSite) {
+    evaluateAdReturn();
+    return;
+  }
+  if (adBlurredAt !== null) {
+    const awayMs = Date.now() - adBlurredAt;
+    adBlurredAt = null;
+    if (awayMs >= 1200) evaluateAdReturn();
+  }
+});
 
-function openAd(taskId) {
+function openAd(taskId, restoredSession) {
   const task = state.tasks.find(t => t.id === taskId);
   if (!task) return;
   clearInterval(adTimer);
   activeAdTask = task;
   adRequiredSeconds = Math.max(30, Number(task.durationSeconds) || 30);
+  adAccumulatedSeconds = 0;
   adSecondsLeft = adRequiredSeconds;
   adUnlocked = false;
   adOpenedAt = null;
   adLeftSite = false;
+  adBlurredAt = null;
   adWaitingInAd = false;
   const slotId = task.type === 'rewarded' ? state.settings.rewardedAdSlotId : state.settings.interstitialAdSlotId;
-  document.getElementById('adTitle').textContent = task.type === 'rewarded' ? 'Rewarded Video Ad' : 'Popup / Interstitial Ad';
+  document.getElementById('adTitle').textContent = 'OnClick / Popunder Ad';
   document.getElementById('adTaskTitle').textContent = task.title;
-  document.getElementById('adUnitText').textContent = slotId ? (state.settings.adNetworkName || 'Ad Network') + ' · Unit: ' + slotId : (state.settings.adNetworkName || 'Ad Network') + ' বিজ্ঞাপন স্লট';
+  document.getElementById('adUnitText').textContent = slotId ? (state.settings.adNetworkName || 'Monetag OnClick') + ' · Unit: ' + slotId : (state.settings.adNetworkName || 'Monetag') + ' · OnClick / Popunder বিজ্ঞাপন';
   const rawUrl = (task.adTagUrl || DEFAULT_DIRECT_AD_URL).trim();
-  const safeUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : DEFAULT_DIRECT_AD_URL;
+  const safeUrl = (/^https?:\/\//i.test(rawUrl) && !REMOVED_AD_URLS.includes(rawUrl)) ? rawUrl : DEFAULT_DIRECT_AD_URL;
   const linksWrap = document.getElementById('adLinksWrap');
   if (linksWrap) {
     const extras = DIRECT_AD_URLS.filter(u => u !== safeUrl);
     linksWrap.innerHTML = [
-      `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="markAdOpened()" class="btn btn-sm" style="display:inline-flex;text-decoration:none">বিজ্ঞাপন ওপেন করুন ↗</a>`,
+      `<a href="${esc(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="markAdOpened()" class="btn btn-sm" style="display:inline-flex;text-decoration:none">OnClick বিজ্ঞাপন ওপেন করুন ↗</a>`,
       ...extras.map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" onclick="markAdOpened()" class="btn btn-secondary btn-sm" style="display:inline-flex;text-decoration:none">বিজ্ঞাপন ${i + 2} ↗</a>`)
     ].join('');
   }
-  document.getElementById('adTimer').textContent = adSecondsLeft;
-  document.getElementById('adStatus').textContent = 'টাইমার চালু করতে নিচের যেকোনো বিজ্ঞাপন লিংকে ক্লিক করুন।';
+  const btn = document.getElementById('adClaimBtn');
+  btn.textContent = '+' + task.rewardPoints + ' পয়েন্ট নিন';
   const warnEl = document.getElementById('adWarning');
   if (warnEl) { warnEl.textContent = ''; warnEl.style.display = 'none'; }
-  const btn = document.getElementById('adClaimBtn');
-  btn.disabled = true;
-  btn.textContent = '+' + task.rewardPoints + ' পয়েন্ট নিন';
+
+  const saved = restoredSession || readAdSession();
+  if (saved && saved.taskId === task.id) {
+    const sessionElapsed = saved.openedAt !== null ? Math.max(0, Math.floor((Date.now() - saved.openedAt) / 1000)) : 0;
+    const totalElapsed = Math.min(adRequiredSeconds, saved.accumulatedSeconds + sessionElapsed);
+    const remaining = Math.max(0, adRequiredSeconds - totalElapsed);
+    if (remaining === 0) {
+      clearAdSession();
+      adAccumulatedSeconds = adRequiredSeconds;
+      adSecondsLeft = 0;
+      adUnlocked = true;
+      setAdUnlockedUI(task.rewardPoints);
+    } else {
+      adAccumulatedSeconds = totalElapsed;
+      adSecondsLeft = remaining;
+      saveAdSession(task.id, null, totalElapsed, adRequiredSeconds);
+      resetAdWaitingUI();
+      if (totalElapsed > 0 && warnEl) {
+        warnEl.textContent = 'আপনি মোট ' + totalElapsed + ' সেকেন্ড বিজ্ঞাপন দেখেছেন। বাকি ' + remaining + ' সেকেন্ড পূর্ণ করতে আবার বিজ্ঞাপনে ক্লিক করুন।';
+        warnEl.style.display = 'block';
+      }
+    }
+  } else {
+    resetAdWaitingUI();
+  }
   document.getElementById('adModal').classList.add('open');
 }
 
 function closeAd() {
   clearInterval(adTimer);
+  clearAdSession();
   activeAdTask = null;
+  adAccumulatedSeconds = 0;
   adUnlocked = false;
   adOpenedAt = null;
   adLeftSite = false;
+  adBlurredAt = null;
   adWaitingInAd = false;
   document.getElementById('adModal').classList.remove('open');
 }
@@ -1734,6 +1833,21 @@ function render() {
 }
 
 render();
+(function restorePendingAd() {
+  const user = currentUser();
+  const saved = readAdSession();
+  if (!user || !saved) return;
+  if (hasCompletion(user.uid, 'task', saved.taskId)) {
+    clearAdSession();
+    return;
+  }
+  const found = state.tasks.find(t => t.id === saved.taskId);
+  if (found) {
+    currentPage = 'tasks';
+    render();
+    openAd(found.id, saved);
+  }
+})();
 </script>
 </body>
 </html>
