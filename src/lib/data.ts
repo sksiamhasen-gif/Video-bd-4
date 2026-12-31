@@ -863,7 +863,7 @@ export function buildDefaultDailyTasks30(): TaskItem[] {
     list.push({
       id: `daily_task_${padded}`,
       title: `দৈনিক টাস্ক ${i}`,
-      subtitle: 'OnClick / Popunder Ad · ৩০ সেকেন্ড দেখুন',
+      subtitle: 'OnClick · ৩টি অ্যাড (১০ সে. করে)',
       type: isRewarded ? 'rewarded' : 'popup',
       rewardPoints: 5,
       durationSeconds: 30,
